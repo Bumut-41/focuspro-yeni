@@ -8,6 +8,7 @@ import { ScoringComparisonPanel } from "../components/ScoringComparisonPanel.jsx
 import { V5PilotComparisonPanel } from "../components/V5PilotComparisonPanel.jsx";
 import {
   downloadParticipantReportFromSession,
+  downloadParticipantReportV5FromSession,
   downloadPressReportFromSession,
   sessionToParticipantReportArgs
 } from "../lib/adminSessionPdf.js";
@@ -319,6 +320,22 @@ export default function AdminPage() {
         });
       }
       await downloadParticipantReportFromSession(sess, tl, locale);
+    } catch (e) {
+      setMsg(e.message || t("admin.testPdfFailed"));
+    } finally {
+      setPdfBusy(null);
+    }
+  }
+
+  /** V5 deneysel PDF — Storage/e-posta güncellenmez; yalnızca indirilir. */
+  async function downloadV5TestReport(sessionRow) {
+    const busyId = `${sessionRow.id}-test-v5`;
+    setPdfBusy(busyId);
+    setMsg("");
+    try {
+      const { sess, tl } = await loadSessionBundle(sessionRow.id);
+      await downloadParticipantReportV5FromSession(sess, tl, locale);
+      setMsg(`${sess.participant_name || "Oturum"}: V5 deneysel PDF indirildi (resmi skor V4).`);
     } catch (e) {
       setMsg(e.message || t("admin.testPdfFailed"));
     } finally {
@@ -1516,10 +1533,19 @@ export default function AdminPage() {
                   <Button
                     variant="primary"
                     size="sm"
-                    disabled={pdfBusy?.startsWith(`${s.id}-test`)}
+                    disabled={Boolean(pdfBusy?.startsWith(`${s.id}-test`))}
                     onClick={() => openOrDownloadTestReport(s)}
                   >
-                    {pdfBusy?.startsWith(`${s.id}-test`) ? "…" : t("admin.downloadTestReport")}
+                    {pdfBusy === `${s.id}-test` ? "…" : t("admin.downloadTestReport")}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={Boolean(pdfBusy?.startsWith(`${s.id}-test`))}
+                    title="V5 deneysel — danışana gönderme; resmi skor V4"
+                    onClick={() => downloadV5TestReport(s)}
+                  >
+                    {pdfBusy === `${s.id}-test-v5` ? "…" : "V5 PDF"}
                   </Button>
                   <Button
                     variant="secondary"
@@ -1567,6 +1593,17 @@ export default function AdminPage() {
             setPdfBusy(`${detail.id}-detail-test`);
             try {
               await downloadParticipantReportFromSession(detail, timeline ?? [], locale);
+            } catch (e) {
+              setMsg(e.message || t("admin.testPdfFailed"));
+            } finally {
+              setPdfBusy(null);
+            }
+          }}
+          onDownloadV5TestPdf={async () => {
+            setPdfBusy(`${detail.id}-detail-test-v5`);
+            try {
+              await downloadParticipantReportV5FromSession(detail, timeline ?? [], locale);
+              setMsg(`${detail.participant_name || "Oturum"}: V5 deneysel PDF indirildi (resmi skor V4).`);
             } catch (e) {
               setMsg(e.message || t("admin.testPdfFailed"));
             } finally {

@@ -63,6 +63,7 @@ export function AdminPressTimeline({
   timeline,
   target,
   onDownloadTestPdf,
+  onDownloadV5TestPdf,
   onDownloadPressPdf,
   pdfBusy = false
 }) {
@@ -95,6 +96,18 @@ export function AdminPressTimeline({
                 onClick={onDownloadTestPdf}
               >
                 {pdfBusy ? "PDF…" : "Test raporu PDF"}
+              </Button>
+            )}
+            {onDownloadV5TestPdf && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={pdfBusy || !logsOk}
+                title="V5 deneysel — danışana gönderme; resmi skor V4"
+                onClick={onDownloadV5TestPdf}
+              >
+                {pdfBusy ? "PDF…" : "V5 PDF"}
               </Button>
             )}
             {onDownloadPressPdf && (

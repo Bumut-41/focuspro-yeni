@@ -6,6 +6,7 @@ import {
   formatDelta,
   formatScoreCell
 } from "../scoreComparisonV5.js";
+import { downloadV5ExperimentalReport } from "../lib/downloadPilotReports.js";
 import { fetchAdminPressTimeline, fetchSessionDetail } from "../services/sessions.js";
 import { Alert, Button, Card, CardHeader, Stack } from "./ui.jsx";
 
@@ -28,11 +29,44 @@ export function V5PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
   const [msg, setMsg] = useState("");
   const [limit, setLimit] = useState(14);
   const [expandedId, setExpandedId] = useState(null);
+  const [pdfBusyId, setPdfBusyId] = useState(null);
 
   const candidates = useMemo(() => {
     const list = Array.isArray(sessions) ? sessions : [];
     return list.slice(0, Math.max(1, Number(limit) || 14));
   }, [sessions, limit]);
+
+  const downloadV5Pdf = useCallback(async (row) => {
+    if (!row?.id) return;
+    setPdfBusyId(row.id);
+    setMsg("");
+    try {
+      const [detail, timeline] = await Promise.all([
+        fetchSessionDetail(row.id),
+        fetchAdminPressTimeline(row.id).catch(() => [])
+      ]);
+      if (!detail?.logs?.length) throw new Error("logs yok");
+      const profile = getProfile(detail.profile_key ?? row.profileKey ?? "adult");
+      await downloadV5ExperimentalReport({
+        participant: {
+          name: detail.participant_name,
+          age: detail.participant_age,
+          birthDate: detail.participant_birth_date,
+          gender: detail.participant_gender
+        },
+        profile,
+        logs: detail.logs,
+        target: detail.target,
+        pressTimeline: timeline ?? [],
+        locale: "tr"
+      });
+      setMsg(`${row.name}: V5 deneysel PDF indirildi (resmi skor V4).`);
+    } catch (e) {
+      setMsg(e?.message || "V5 PDF indirme başarısız");
+    } finally {
+      setPdfBusyId(null);
+    }
+  }, []);
 
   const load = useCallback(async () => {
     if (!candidates.length) {
@@ -266,14 +300,26 @@ export function V5PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
                       </td>
                       <td align="center">{formatDelta(r.delta.overall)}</td>
                       <td>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => setExpandedId(open ? null : r.id)}
-                        >
-                          {open ? "Gizle" : "Denetim"}
-                        </Button>
+                        <Stack gap={4} wrap>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => setExpandedId(open ? null : r.id)}
+                          >
+                            {open ? "Gizle" : "Denetim"}
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="primary"
+                            disabled={busy || pdfBusyId === r.id}
+                            title="V5 deneysel PDF — danışana gönderme"
+                            onClick={() => downloadV5Pdf(r)}
+                          >
+                            {pdfBusyId === r.id ? "…" : "V5 PDF"}
+                          </Button>
+                        </Stack>
                       </td>
                     </tr>
                     {open && (

@@ -18,6 +18,14 @@ export async function downloadActiveReport(args) {
   onStep?.("done");
 }
 
+/** Admin / araştırma — V5 deneysel PDF (e-posta/Storage yok). */
+export async function downloadV5ExperimentalReport(args) {
+  const { onStep = null, ...rest } = args;
+  onStep?.("v5");
+  await downloadPdf({ ...rest, scoringVersion: "v5" });
+  onStep?.("done");
+}
+
 /**
  * @deprecated Kullanıcı akışında kullanılmaz. V1–V4 paketini yalnızca dahili araştırma için saklar.
  */

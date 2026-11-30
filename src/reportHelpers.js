@@ -20,6 +20,7 @@ import {
 import { computeMetricsV2 } from "./metricsV2.js";
 import { computeMetricsV3 } from "./metricsV3.js";
 import { computeMetricsV4 } from "./metricsV4.js";
+import { computeMetricsV5 } from "./metricsV5.js";
 import { getBaselineAndClosingBuckets } from "./report/phaseBuckets.js";
 import { buildReportPhaseBuckets, logsForBucket } from "./report/phaseBuckets.js";
 import { normLevelFromZ, normLevelTextFromZ, normZScore } from "./reportNorms.js";
@@ -177,6 +178,31 @@ export function computeDetailedMetricsV4(logs, lateMs, metricOptions = null, age
     overallScore: v4.overallScore,
     version: "v4",
     flags: [...(base.flags || []).filter((f) => !String(f).startsWith("V3:")), ...(v4.flags || [])]
+  };
+}
+
+/**
+ * V5 deneysel — kullanıcı raporu / Storage / e-posta için kullanılmaz.
+ * @param {object|null} [profile] tempo bazlı T için (yetişkin)
+ */
+export function computeDetailedMetricsV5(logs, lateMs, metricOptions = null, age = null, profile = null) {
+  const opts = normalizeMetricOptions(metricOptions, age);
+  const base = computeDetailedMetricsV4(logs, lateMs, opts, age);
+  const v5 = computeMetricsV5(logs, lateMs, opts.pressTimeline ?? [], opts.age ?? age, profile);
+  return {
+    ...base,
+    ...v5,
+    attentionScore: v5.attentionScore,
+    impulseScore: v5.impulseScore,
+    speedScore: v5.speedScore,
+    consistencyScore: v5.consistencyScore,
+    overallScore: v5.overallScore,
+    version: "v5",
+    experimental: true,
+    flags: [
+      ...(base.flags || []).filter((f) => !String(f).startsWith("V4:") && !String(f).startsWith("V3:")),
+      ...(v5.flags || [])
+    ]
   };
 }
 

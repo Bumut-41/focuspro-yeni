@@ -25,9 +25,21 @@ export function sessionToParticipantReportArgs(session, pressTimeline = []) {
   };
 }
 
-/** Katılımcı test raporu — PDF indir (veritabanından yeniden üretir). */
+/** Katılımcı test raporu — PDF indir (veritabanından yeniden üretir). Varsayılan V4. */
 export async function downloadParticipantReportFromSession(session, pressTimeline = [], locale = "tr") {
   await downloadPdf({ ...sessionToParticipantReportArgs(session, pressTimeline), locale });
+}
+
+/**
+ * V5 deneysel katılımcı raporu — yalnızca admin indirme.
+ * Storage / e-posta / kayıtlı skor güncellenmez.
+ */
+export async function downloadParticipantReportV5FromSession(session, pressTimeline = [], locale = "tr") {
+  await downloadPdf({
+    ...sessionToParticipantReportArgs(session, pressTimeline),
+    locale,
+    scoringVersion: "v5"
+  });
 }
 
 /** Admin basış raporu — PDF indir. */

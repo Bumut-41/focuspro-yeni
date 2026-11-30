@@ -8,6 +8,7 @@ import {
   computeDetailedMetricsV2,
   computeDetailedMetricsV3,
   computeDetailedMetricsV4,
+  computeDetailedMetricsV5,
   formatDurationSeconds,
   getDistractorSummaryMatrix,
   getGlobalIndexZScores,
@@ -84,6 +85,7 @@ function coverHeader(locale = "tr", scoringVersion = ACTIVE_REPORT_SCORING_VERSI
   if (scoringVersion === "v2") subtitle = `${pdf.coverSubtitle} — V2 (dahili / arşiv)`;
   else if (scoringVersion === "v3") subtitle = `${pdf.coverSubtitle} — V3 (dahili / arşiv)`;
   else if (scoringVersion === "v4") subtitle = pdf.coverSubtitle;
+  else if (scoringVersion === "v5") subtitle = `${pdf.coverSubtitle} — V5 DENEYSEL (dahili / klinik değil)`;
   else if (scoringVersion === "v1") subtitle = `${pdf.coverSubtitle} — V1 (dahili / arşiv)`;
   return {
     margin: [-36, -36, 16, 20],
@@ -368,7 +370,7 @@ const PERF_BAND_LABELS = {
 function buildPerformanceLevelTable(scores, profileKey, locale, scoringVersion) {
   const pdf = getReportPdfStrings(locale);
   const NORM_LEVELS = getNormLevels(locale);
-  const isV4 = scoringVersion === "v4";
+  const isV4 = scoringVersion === "v4" || scoringVersion === "v5";
   const labelMap = PERF_BAND_LABELS[locale] || PERF_BAND_LABELS.tr;
 
   let indices;
@@ -441,8 +443,8 @@ function buildPerformanceLevelTable(scores, profileKey, locale, scoringVersion) 
 function buildNormComparison(scores, profileKey, locale = "tr", scoringVersion = "v1") {
   const pdf = getReportPdfStrings(locale);
 
-  // V4: Z/norm tablosu yok; performans düzeyi (zorluk bantları) geri geldi
-  if (scoringVersion === "v4") {
+  // V4/V5: Z/norm tablosu yok; performans düzeyi (zorluk bantları)
+  if (scoringVersion === "v4" || scoringVersion === "v5") {
     return [
       sectionTitle(pdf.perfLevel, false),
       {
@@ -451,7 +453,7 @@ function buildNormComparison(scores, profileKey, locale = "tr", scoringVersion =
         color: SUB,
         margin: [0, 0, 0, 10]
       },
-      buildPerformanceLevelTable(scores, profileKey, locale, "v4")
+      buildPerformanceLevelTable(scores, profileKey, locale, scoringVersion)
     ];
   }
 
@@ -553,20 +555,23 @@ export function buildDocDefinition({
   const isV2 = scoringVersion === "v2";
   const isV3 = scoringVersion === "v3";
   const isV4 = scoringVersion === "v4";
-  const isPilot = isV2 || isV3 || isV4;
-  const noSpeedTiming = isV3 || isV4;
-  // Kullanıcıya sunulan rapor her zaman V4; V1/V2/V3 yalnızca dahili arşiv çağrılarında
-  const metrics = isV4
-    ? computeDetailedMetricsV4(logs, profile.lateResponseMs, metricOpts, age)
-    : isV3
-      ? computeDetailedMetricsV3(logs, profile.lateResponseMs, metricOpts, age)
-      : isV2
-        ? computeDetailedMetricsV2(logs, profile.lateResponseMs, metricOpts, age)
-        : computeDetailedMetrics(logs, profile.lateResponseMs, metricOpts, age);
+  const isV5 = scoringVersion === "v5";
+  const isPilot = isV2 || isV3 || isV4 || isV5;
+  const noSpeedTiming = isV3 || isV4 || isV5;
+  // Kullanıcıya sunulan rapor V4; V1–V3/V5 yalnızca açık scoringVersion ile (admin / araştırma)
+  const metrics = isV5
+    ? computeDetailedMetricsV5(logs, profile.lateResponseMs, metricOpts, age, profile)
+    : isV4
+      ? computeDetailedMetricsV4(logs, profile.lateResponseMs, metricOpts, age)
+      : isV3
+        ? computeDetailedMetricsV3(logs, profile.lateResponseMs, metricOpts, age)
+        : isV2
+          ? computeDetailedMetricsV2(logs, profile.lateResponseMs, metricOpts, age)
+          : computeDetailedMetrics(logs, profile.lateResponseMs, metricOpts, age);
   const scores = getScores(metrics);
-  // Geçerlilik / veri kalitesi de aynı skor motorundan (V4 raporunda V1'e düşülmez)
+  // Geçerlilik / veri kalitesi de aynı skor motorundan (V4/V5 raporunda V1'e düşülmez)
   const validity = computeTestValidity(logs, metrics, profile, pressTimeline, age, locale, {
-    dataQualityMode: isV4
+    dataQualityMode: isV4 || isV5
   });
 
   if (validity.shouldBlockReport) {
@@ -575,7 +580,7 @@ export function buildDocDefinition({
 
   const distractor = buildDistractorAnalysisFriendly(logs, profile, age, pressTimeline, locale);
   const sustainability = buildSustainabilityReport(logs, profile, age, pressTimeline, locale);
-  const skipNormZ = isV4;
+  const skipNormZ = isV4 || isV5;
   const zGlobal = skipNormZ ? null : getGlobalIndexZScores(scores, profileKey);
   const indexComments = buildIndexClinicalComments(scores, locale, zGlobal, {
     noSpeedTiming,
@@ -609,7 +614,7 @@ export function buildDocDefinition({
   const matrix = getDistractorSummaryMatrix(logs, profile, age, pressTimeline, locale);
   const rtFilter = describeRtFiltering(logs, profile.lateResponseMs);
   const rtAppendix = getReportPdfStrings(locale).technical?.rtFilterAppendix;
-  const iqrCompare = isV4 ? compareTimingIqrEffect(logs, profile.lateResponseMs, age) : null;
+  const iqrCompare = isV4 || isV5 ? compareTimingIqrEffect(logs, profile.lateResponseMs, age) : null;
   const scoreCalcCompare = isV4
     ? (() => {
         const ind = independentScoresFromRaw(logs, profile.lateResponseMs, age, pressTimeline);
@@ -665,11 +670,12 @@ export function buildDocDefinition({
 
   const durationMin = Math.round(profile.durationMs / 60000);
   let timingFormula;
-  if (isV4 || isV3) {
-    const tag = isV4 ? "V4" : "V3";
+  if (isV5 || isV4 || isV3) {
+    const tag = isV5 ? "V5" : isV4 ? "V4" : "V3";
+    const tempoNote = isV5 ? " · tempo geç eşiği (yetişkin 700/650/600)" : "";
     timingFormula = metrics.timingUnavailable
       ? `${tag} T: hesaplanamadı (${metrics.timingReason || "yetersiz RT"})`
-      : `${tag} T = (Stab. ${metrics.timingRtStability ?? "—"}×0.55) + (Geç ${metrics.timingLateResponse ?? "—"}×0.45) = ${scores.timing ?? "—"} · ham medyan RT ${metrics.medianReaction ?? "—"} ms · ort ${metrics.avgReaction ?? "—"} · SD ${metrics.rtStd ?? "—"} · CV ${metrics.cv ?? "—"} · yaş bandı ${metrics.ageBandLabel || "—"} (ref ${metrics.ageReferenceRtMs ?? "—"} ms, skor değil) · K=${metrics.stabilityK ?? "—"} exploratory`;
+      : `${tag} T = (Stab. ${metrics.timingRtStability ?? "—"}×0.55) + (Geç ${metrics.timingLateResponse ?? "—"}×0.45) = ${scores.timing ?? "—"} · ham medyan RT ${metrics.medianReaction ?? "—"} ms · ort ${metrics.avgReaction ?? "—"} · SD ${metrics.rtStd ?? "—"} · CV ${metrics.cv ?? "—"} · yaş bandı ${metrics.ageBandLabel || "—"} (ref ${metrics.ageReferenceRtMs ?? "—"} ms, skor değil) · K=${metrics.stabilityK ?? "—"} exploratory${tempoNote}`;
   } else if (isV2) {
     timingFormula = metrics.timingUnavailable
       ? `V2 T: hesaplanamadı (${metrics.timingReason || "yetersiz RT"})`
@@ -752,6 +758,27 @@ export function buildDocDefinition({
               : [])
           ]
         : []),
+      ...(isV5
+        ? [
+            {
+              text:
+                "Bu rapor V5 DENEYSEL pilottur. Ana endeksler V5 ile hesaplanmıştır (tempo geç eşiği, A/H alt bileşenler). Klinik karar, danışan e-postası veya resmi arşiv için kullanılmaz — resmi skor V4’tür. Faz tabloları kısmen profil geç eşiğini kullanabilir.",
+              fontSize: 8,
+              color: "#b45309",
+              margin: [0, 0, 0, 10]
+            },
+            ...(metrics.timingUnavailable
+              ? [
+                  {
+                    text: `V5 T hesaplanamadı (${metrics.timingReason || "yetersiz veri"}). Genel skor üretilmedi.`,
+                    fontSize: 9,
+                    color: "#dc2626",
+                    margin: [0, 0, 0, 10]
+                  }
+                ]
+              : [])
+          ]
+        : []),
       ...(isV4 && metrics.timingUnavailable
         ? [
             {
@@ -774,7 +801,7 @@ export function buildDocDefinition({
         `${pdf.totalTrials}: ${metrics.totalTrials}`
       ]),
 
-      sectionTitle(isV4 ? pdf.sessionDataQuality || pdf.testValidity : pdf.testValidity),
+      sectionTitle(isV4 || isV5 ? pdf.sessionDataQuality || pdf.testValidity : pdf.testValidity),
       {
         table: {
           widths: ["*"],
@@ -1395,6 +1422,8 @@ export async function createPdfBlob(args) {
   });
 }
 
+const RESEARCH_SCORING_VERSIONS = new Set(["v1", "v2", "v3", "v4", "v5"]);
+
 export async function downloadPdf(args) {
   const pdfMake = await getPdfMake();
   const [reportCharts, logoDataUrl] = await Promise.all([
@@ -1408,11 +1437,13 @@ export async function downloadPdf(args) {
       ),
     args.logoDataUrl ?? getPdfLogoDataUrl()
   ]);
-  // İndirme her zaman aktif kullanıcı sürümü (V4) — eski motorlar yalnızca downloadLegacyScoringBundle
-  const version = ACTIVE_REPORT_SCORING_VERSION;
+  // Varsayılan V4. Açık scoringVersion (v1–v5) yalnızca admin / araştırma indirmesi içindir.
+  // createPdfBlob (e-posta/Storage) hâlâ zorla ACTIVE (V4) kullanır.
+  const requested = args.scoringVersion;
+  const version = RESEARCH_SCORING_VERSIONS.has(requested) ? requested : ACTIVE_REPORT_SCORING_VERSION;
   const doc = buildDocDefinition({ ...args, scoringVersion: version, reportCharts, logoDataUrl });
   const safeName = (args.participant?.name || "report").replace(/\s+/g, "_");
-  const tag = "rapor";
+  const tag = version === "v4" || version === ACTIVE_REPORT_SCORING_VERSION ? "rapor" : `rapor_${version}`;
   const filename = `FocusProLab_${safeName}_${tag}_${Date.now()}.pdf`;
   return new Promise((resolve, reject) => {
     try {
