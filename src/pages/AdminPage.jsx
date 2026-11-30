@@ -5,6 +5,7 @@ import { useLocale } from "../i18n/LocaleContext.jsx";
 import { profileLabel } from "../i18n/index.js";
 import { AdminPressTimeline } from "../components/AdminPressTimeline.jsx";
 import { ScoringComparisonPanel } from "../components/ScoringComparisonPanel.jsx";
+import { V5PilotComparisonPanel } from "../components/V5PilotComparisonPanel.jsx";
 import {
   downloadParticipantReportFromSession,
   downloadPressReportFromSession,
@@ -1404,6 +1405,7 @@ export default function AdminPage() {
 
       {section === "/admin/testler" && (
       <>
+      <V5PilotComparisonPanel sessions={filteredSessions} dateLocale={dateLocale} />
       <ScoringComparisonPanel sessions={filteredSessions} dateLocale={dateLocale} />
       <Card>
         <CardHeader

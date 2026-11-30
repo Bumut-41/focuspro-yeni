@@ -208,8 +208,11 @@ onDone(snapshot, target, timeline)
 | V2 | `metricsV2.js` | T + 450 ms hız + IQR |
 | V3 | `metricsV3.js` | T = stabilite + geç; **hız puanı yok** |
 | **V4** | `metricsV4.js` | Sayısal skor ≈ V3; rapor dili / bayraklar V4 |
+| V5 | `metricsV5.js` | **Deneysel pilot** — rapor/kayıt/ACTIVE’e bağlı değil |
 
 Kullanıcı yüzü: `reportHelpers.computeReportMetrics` → V4.
+
+**V5 pilot (araştırma):** tempo bazlı T eşiği (yetişkin 700/650/600), A üç bileşen, H alt puanlar. Karşılaştırma: `V5PilotComparisonPanel` + `scoreComparisonV5.js`. Klinik norm üretmez; V4’ü değiştirmez.
 
 ### 5.2 Endeks mantığı (V4 / V3 T)
 
@@ -281,6 +284,7 @@ Psikolog: test bitince PDF sisteme; mail panelden. Bireysel: akışta otomatik m
 | Kayıtlı rapor yenile | aynı sayfa `ReportRefreshPanel` + `refreshStoredReports.js` |
 | CLI yenileme | `npm run refresh-reports` (`SUPABASE_SERVICE_ROLE_KEY`) |
 | Skor karşılaştırma V1–V4 | `ScoringComparisonPanel` |
+| V5 pilot ↔ V4 | `V5PilotComparisonPanel` (`/admin/testler`) |
 | Storage admin yazma | `supabase/admin-refresh-reports-storage.sql` (uygulanmış olmalı) |
 
 ---
