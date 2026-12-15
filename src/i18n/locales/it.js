@@ -396,7 +396,7 @@ export const it = {
       rules: [
         "Premi la barra spaziatrice (SPAZIO) una sola volta solo quando vedi un triangolo blu pieno, completamente pieno e rivolto verso l'alto.",
         "Non premere per un triangolo blu rivolto in basso (invertito). Anche se è blu, non è il target.",
-        "Non premere neanche per forme vuote, tratteggiate, punteggiate, ruotate o di altro colore.",
+        "Non premere neanche per forme vuote, tratteggiate, punteggiate, inclinate, smussate, ruotate o di altro colore.",
         "Tieni l'attenzione al centro dello schermo.",
         "Cerca di rispondere sia in fretta sia in modo corretto."
       ],
@@ -412,7 +412,7 @@ export const it = {
       rules: [
         "Tocca lo schermo una sola volta solo quando vedi un triangolo blu pieno, completamente pieno e rivolto verso l'alto.",
         "Non toccare un triangolo blu rivolto in basso (invertito). Anche se è blu, non è il target.",
-        "Non toccare neanche forme vuote, tratteggiate, punteggiate, ruotate o di altro colore.",
+        "Non toccare neanche forme vuote, tratteggiate, punteggiate, inclinate, smussate, ruotate o di altro colore.",
         "Tieni l'attenzione al centro dello schermo.",
         "Cerca di rispondere sia in fretta sia in modo corretto."
       ],
@@ -432,7 +432,7 @@ export const it = {
         "In questo test vedrai forme di colori e aspetti diversi.",
         "Il tuo compito è premere la barra spaziatrice (SPAZIO) il più rapidamente possibile, e una sola volta, ogni volta che vedi un triangolo blu pieno rivolto verso l'alto.",
         "Attenzione! Può comparire anche un triangolo blu rivolto in basso (invertito). Non premere per quella forma.",
-        "Non premere neanche per triangoli vuoti, tratteggiati, punteggiati, ruotati o di altro colore.",
+        "Non premere neanche per triangoli vuoti, tratteggiati, punteggiati, inclinati, smussati, ruotati o di altro colore.",
         "Per esempio non premere per quadrato blu, triangolo verde, triangolo blu invertito, triangolo blu vuoto, stella o qualsiasi altra forma.",
         "Durante tutto il test tieni l'attenzione al centro dello schermo. Cerca di rispondere sia in fretta sia in modo corretto."
       ],
@@ -447,7 +447,7 @@ export const it = {
         "In questo test vedrai forme di colori e aspetti diversi.",
         "Il tuo compito è toccare lo schermo il più rapidamente possibile, e una sola volta, ogni volta che vedi un triangolo blu pieno rivolto verso l'alto.",
         "Attenzione! Può comparire anche un triangolo blu rivolto in basso (invertito). Non toccare quella forma.",
-        "Non toccare neanche triangoli vuoti, tratteggiati, punteggiati, ruotati o di altro colore.",
+        "Non toccare neanche triangoli vuoti, tratteggiati, punteggiati, inclinati, smussati, ruotati o di altro colore.",
         "Per esempio non toccare quadrato blu, triangolo verde, triangolo blu invertito, triangolo blu vuoto, stella o qualsiasi altra forma.",
         "Durante tutto il test tieni l'attenzione al centro dello schermo. Cerca di rispondere sia in fretta sia in modo corretto."
       ],

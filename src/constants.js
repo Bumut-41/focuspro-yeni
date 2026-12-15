@@ -19,7 +19,38 @@ export const SHAPES = [
   "star",
   "triangle_dot_white",
   "triangle_bar",
-  "triangle_dot_yellow"
+  "triangle_dot_yellow",
+  "triangle_tilt",
+  "triangle_bevel"
+];
+
+/** Near-miss üçgen varyantları (düz dolu dik üçgen hariç). */
+export const NEAR_MISS_SHAPES = [
+  "triangle_outline",
+  "triangle_dashed",
+  "triangle_hole",
+  "triangle_right",
+  "triangle_left",
+  "triangle_down",
+  "triangle_dot_white",
+  "triangle_bar",
+  "triangle_dot_yellow",
+  "triangle_tilt",
+  "triangle_bevel"
+];
+
+/** Hedef üçgen dışındaki diğer şekiller. */
+export const OTHER_SHAPES = [
+  "circle",
+  "square",
+  "diamond",
+  "pentagon",
+  "hexagon",
+  "vertical",
+  "horizontal",
+  "plus",
+  "xshape",
+  "star"
 ];
 
 export const COLORS = [
@@ -37,6 +68,9 @@ export const COLORS = [
 
 /** Tüm çalıştırmalarda aynı hedef rengi (deterministik test). */
 export const FIXED_TARGET_COLOR = COLORS[0];
+
+/** Non-target “aynı şekil, farklı renk” havuzu. */
+export const NON_TARGET_COLORS = COLORS.filter((c) => c !== FIXED_TARGET_COLOR);
 
 /** Dosyalar: public/distractors/ — yoksa img onError ile gizlenir */
 export const GIF_FILES = {

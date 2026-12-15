@@ -57,6 +57,26 @@ function dashedTriEdges(outerPts, color, strokeWidth = 7, dash = "12 8") {
     .join("");
 }
 
+/** Hafif eğik dolu üçgen — hedefe çok yakın ama basılmamalı. */
+function rotatePts(ptsStr, deg) {
+  const pts = parsePts(ptsStr);
+  const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  const rad = (deg * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  return formatPts(
+    pts.map(([x, y]) => {
+      const dx = x - cx;
+      const dy = y - cy;
+      return [cx + dx * cos - dy * sin, cy + dx * sin + dy * cos];
+    })
+  );
+}
+
+/** Üst köşesi kesilmiş (bevel) dolu üçgen — trapazoid siluet. */
+const TRI_BEVEL = "28,12 44,12 64,66 8,66";
+
 function svgWrap(inner) {
   return `<svg width="72" height="72" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" overflow="visible">${inner}</svg>`;
 }
@@ -104,7 +124,9 @@ export function getShapeSvg(shape, color) {
     ),
     triangle_dot_yellow: svgWrap(
       `<polygon points="${TRI_UP}" fill="${c}"/>` + `<circle cx="36" cy="40" r="7" fill="#EAB308"/>`
-    )
+    ),
+    triangle_tilt: svgWrap(`<polygon points="${rotatePts(TRI_UP, 14)}" fill="${c}"/>`),
+    triangle_bevel: svgWrap(`<polygon points="${TRI_BEVEL}" fill="${c}"/>`)
   };
   return map[shape] ?? map.circle;
 }

@@ -18,7 +18,9 @@ export const SHAPE_LABELS = {
   star: "Yıldız",
   triangle_dot_white: "Beyaz noktalı üçgen",
   triangle_bar: "Çizgili üçgen",
-  triangle_dot_yellow: "Sarı noktalı üçgen"
+  triangle_dot_yellow: "Sarı noktalı üçgen",
+  triangle_tilt: "Eğik üçgen",
+  triangle_bevel: "Köşesi kesik üçgen"
 };
 
 const COLOR_LABELS = {

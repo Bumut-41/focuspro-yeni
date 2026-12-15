@@ -395,7 +395,7 @@ export const en = {
       rules: [
         "Press the space (SPACE) key once only when you see an upward-pointing, fully filled blue triangle.",
         "Do not press for a downward (inverted) blue triangle. Even if it is blue, it is not the target.",
-        "Do not press for hollow, dashed, dotted, rotated, or other-colored shapes either.",
+        "Do not press for hollow, dashed, dotted, tilted, beveled, rotated, or other-colored shapes either.",
         "Keep your attention on the center of the screen.",
         "Try to respond both quickly and accurately."
       ],
@@ -411,7 +411,7 @@ export const en = {
       rules: [
         "Tap the screen once only when you see an upward-pointing, fully filled blue triangle.",
         "Do not tap a downward (inverted) blue triangle. Even if it is blue, it is not the target.",
-        "Do not tap hollow, dashed, dotted, rotated, or other-colored shapes either.",
+        "Do not tap hollow, dashed, dotted, tilted, beveled, rotated, or other-colored shapes either.",
         "Keep your attention on the center of the screen.",
         "Try to respond both quickly and accurately."
       ],
@@ -431,7 +431,7 @@ export const en = {
         "In this test you will see shapes in different colors and appearances.",
         "Your task is to press the space (SPACE) key as quickly as possible, and only once, whenever you see an upward-pointing, fully filled blue triangle.",
         "Attention! A downward (inverted) blue triangle may also appear. Do not press for that shape.",
-        "Do not press for hollow, dashed, dotted, rotated, or other-colored triangles either.",
+        "Do not press for hollow, dashed, dotted, tilted, beveled, rotated, or other-colored triangles either.",
         "For example, do not press for a blue square, green triangle, inverted blue triangle, hollow blue triangle, star, or any other shape.",
         "Keep your attention on the center of the screen throughout the test. Try to respond both quickly and accurately."
       ],
@@ -446,7 +446,7 @@ export const en = {
         "In this test you will see shapes in different colors and appearances.",
         "Your task is to tap the screen as quickly as possible, and only once, whenever you see an upward-pointing, fully filled blue triangle.",
         "Attention! A downward (inverted) blue triangle may also appear. Do not tap that shape.",
-        "Do not tap hollow, dashed, dotted, rotated, or other-colored triangles either.",
+        "Do not tap hollow, dashed, dotted, tilted, beveled, rotated, or other-colored triangles either.",
         "For example, do not tap a blue square, green triangle, inverted blue triangle, hollow blue triangle, star, or any other shape.",
         "Keep your attention on the center of the screen throughout the test. Try to respond both quickly and accurately."
       ],

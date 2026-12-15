@@ -396,7 +396,7 @@ export const tr = {
       rules: [
         "Yalnızca yukarı bakan, içi tamamen dolu mavi üçgeni gördüğünüzde boşluk (SPACE) tuşuna bir kez basın.",
         "Aşağı bakan (ters) mavi üçgene basmayın. Mavi olsa bile bu şekil hedef değildir.",
-        "İçi boş, kesik çizgili, noktalı, farklı yöne dönmüş veya başka renkli şekillerde de basmayın.",
+        "İçi boş, kesik çizgili, noktalı, eğik, köşesi kesik, farklı yöne dönmüş veya başka renkli şekillerde de basmayın.",
         "Dikkatinizi ekranın ortasına verin.",
         "Hem hızlı hem de doğru yanıt vermeye çalışın."
       ],
@@ -412,7 +412,7 @@ export const tr = {
       rules: [
         "Yalnızca yukarı bakan, içi tamamen dolu mavi üçgeni gördüğünüzde ekrana bir kez dokunun.",
         "Aşağı bakan (ters) mavi üçgene dokunmayın. Mavi olsa bile bu şekil hedef değildir.",
-        "İçi boş, kesik çizgili, noktalı, farklı yöne dönmüş veya başka renkli şekillerde de dokunmayın.",
+        "İçi boş, kesik çizgili, noktalı, eğik, köşesi kesik, farklı yöne dönmüş veya başka renkli şekillerde de dokunmayın.",
         "Dikkatinizi ekranın ortasına verin.",
         "Hem hızlı hem de doğru yanıt vermeye çalışın."
       ],
@@ -432,7 +432,7 @@ export const tr = {
         "Bu testte ekranda farklı renklerde ve görünümlerde şekiller göreceksin.",
         "Görevin, yalnızca yukarı bakan, içi tamamen dolu mavi üçgeni gördüğünde boşluk (SPACE) tuşuna mümkün olduğunca hızlı ve yalnızca bir kez basmaktır.",
         "Dikkat! Aşağı bakan (ters) mavi üçgen de ekranda görünebilir. Ancak bu şekle basmamalısın.",
-        "İçi boş, kesik çizgili, noktalı, farklı yöne dönmüş veya başka renkli üçgenlerde de basma.",
+        "İçi boş, kesik çizgili, noktalı, eğik, köşesi kesik, farklı yöne dönmüş veya başka renkli üçgenlerde de basma.",
         "Örneğin; mavi kare, yeşil üçgen, ters mavi üçgen, içi boş mavi üçgen, yıldız veya diğer şekilleri gördüğünde boşluk tuşuna basma.",
         "Test boyunca dikkatini ekranın ortasına ver. Hem hızlı hem de doğru yanıt vermeye çalış."
       ],
@@ -447,7 +447,7 @@ export const tr = {
         "Bu testte ekranda farklı renklerde ve görünümlerde şekiller göreceksin.",
         "Görevin, yalnızca yukarı bakan, içi tamamen dolu mavi üçgeni gördüğünde ekrana mümkün olduğunca hızlı ve yalnızca bir kez dokunmaktır.",
         "Dikkat! Aşağı bakan (ters) mavi üçgen de ekranda görünebilir. Ancak bu şekle dokunmamalısın.",
-        "İçi boş, kesik çizgili, noktalı, farklı yöne dönmüş veya başka renkli üçgenlerde de dokunma.",
+        "İçi boş, kesik çizgili, noktalı, eğik, köşesi kesik, farklı yöne dönmüş veya başka renkli üçgenlerde de dokunma.",
         "Örneğin; mavi kare, yeşil üçgen, ters mavi üçgen, içi boş mavi üçgen, yıldız veya diğer şekilleri gördüğünde ekrana dokunma.",
         "Test boyunca dikkatini ekranın ortasına ver. Hem hızlı hem de doğru yanıt vermeye çalış."
       ],

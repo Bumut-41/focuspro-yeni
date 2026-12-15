@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { COLORS, FIXED_TARGET_COLOR, GIF_FILES, INDEPENDENT_SOUNDS, SHAPES } from "./constants.js";
+import {
+  COLORS,
+  FIXED_TARGET_COLOR,
+  GIF_FILES,
+  INDEPENDENT_SOUNDS,
+  NEAR_MISS_SHAPES,
+  NON_TARGET_COLORS,
+  OTHER_SHAPES
+} from "./constants.js";
 import { isMovingItem, pairViolatesPlacement } from "./gifPlacement.js";
 import { pickSeeded, resetSeed, seededRandom } from "./random.js";
 
@@ -318,13 +326,23 @@ export function useAttentionTest(profile, { onFinished } = {}) {
     onFinished?.(snapshot, targetSnap, pressSnap);
   }, [flushTrial, onFinished, stopAll]);
 
+  /**
+   * Non-target ağırlıkları (hedef = dik dolu mavi üçgen hariç):
+   * ~28% aynı dik dolu üçgen ama mavi değil;
+   * ~45% near-miss üçgen (çoğu mavi);
+   * kalan diğer şekiller.
+   */
   const nonTarget = useCallback(() => {
-    const cur = targetRef.current;
-    let o;
-    do {
-      o = { shape: pickSeeded(SHAPES), color: pickSeeded(COLORS) };
-    } while (o.shape === cur.shape && o.color === cur.color);
-    return o;
+    const roll = seededRandom();
+    if (roll < 0.28) {
+      return { shape: FIXED_TARGET_SHAPE, color: pickSeeded(NON_TARGET_COLORS) };
+    }
+    if (roll < 0.28 + 0.45) {
+      const shape = pickSeeded(NEAR_MISS_SHAPES);
+      const color = seededRandom() < 0.72 ? FIXED_TARGET_COLOR : pickSeeded(NON_TARGET_COLORS);
+      return { shape, color };
+    }
+    return { shape: pickSeeded(OTHER_SHAPES), color: pickSeeded(COLORS) };
   }, []);
 
   const nextTrial = useCallback(() => {
