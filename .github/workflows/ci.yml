@@ -39,4 +39,4 @@ jobs:
         env:
           # Build sırasında gerçek secret gerekmez; placeholder yeterli
           VITE_SUPABASE_URL: https://example.supabase.co
-          VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.placeholder
+          VITE_SUPABASE_ANON_KEY: build-placeholder-anon-key
