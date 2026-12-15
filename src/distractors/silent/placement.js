@@ -79,8 +79,10 @@ export function pickSilentLane(key, eventIndex, activeItems) {
 
   const movement = GIF_BEHAVIOR[key]?.movement ?? "static";
   const ordered = sortSilentLanes(movement, allowed, eventIndex);
-  if (ordered.length) return ordered[eventIndex % ordered.length];
-  return allowed[0] ?? null;
+  if (!ordered.length) return allowed[0] ?? null;
+  // Dikey yağış: sıralama zaten L/R tercihini koyar — ilk şeridi al (modulo ters tarafı seçerdi).
+  if (movement === "vertical") return ordered[0];
+  return ordered[eventIndex % ordered.length];
 }
 
 export function buildSilentGifItem(key, eventIndex, activeItems) {

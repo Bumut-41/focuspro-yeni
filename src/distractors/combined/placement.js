@@ -53,7 +53,7 @@ function sortCombinedLanes(movement, lanes, eventIndex) {
   if (movement === "vertical") {
     const preferLeft = eventIndex % 2 === 0;
     return [...lanes].sort((a, b) => {
-      if (a.area !== b.area) return preferLeft ? (a.area === "left" ? -1 : 1) : 1;
+      if (a.area !== b.area) return preferLeft ? (a.area === "left" ? -1 : 1) : a.area === "right" ? -1 : 1;
       return a.top - b.top;
     });
   }
@@ -68,8 +68,9 @@ export function pickCombinedLane(key, eventIndex, activeItems) {
 
   const movement = GIF_BEHAVIOR[key]?.movement ?? "static";
   const ordered = sortCombinedLanes(movement, allowed, eventIndex);
-  if (ordered.length) return ordered[eventIndex % ordered.length];
-  return allowed[0] ?? null;
+  if (!ordered.length) return allowed[0] ?? null;
+  if (movement === "vertical") return ordered[0];
+  return ordered[eventIndex % ordered.length];
 }
 
 export function buildCombinedGifItem(key, eventIndex, silent, activeItems) {

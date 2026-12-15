@@ -14,9 +14,11 @@ import { pickSilentGif, pickSilentStaticBesideMover } from "./pick.js";
 const MOVER_KEYS = ["top", "kosan", "kedi"];
 const STATIC_GIF_KEYS = DISTRACTOR_GIF_KEYS.filter((k) => !MOVER_KEYS.includes(k));
 
-const SILENT_MOVER_MAX = { top: 4, kosan: 4, kedi: 4 };
-const SILENT_MOVER_SLOT_PERIOD = 5;
-const MOVER_TURN = ["top", "kosan", "kedi"];
+/** Sessiz pencerede düşen top (yağış) daha sık; yatay hareketliler aynı kotada. */
+const SILENT_MOVER_MAX = { top: 9, kosan: 4, kedi: 4 };
+const SILENT_MOVER_SLOT_PERIOD = 4;
+/** top’a daha sık sıra ver (L/R yağış katmanı). */
+const MOVER_TURN = ["top", "kosan", "top", "kedi", "top"];
 
 function silentMoverMax(key) {
   return SILENT_MOVER_MAX[key] ?? 3;
@@ -24,11 +26,13 @@ function silentMoverMax(key) {
 
 function sortMoversByQuota(moverCounts, slotIndex) {
   const turn = Math.floor(slotIndex / SILENT_MOVER_SLOT_PERIOD) % MOVER_TURN.length;
-  const preferred = [MOVER_TURN[turn], MOVER_TURN[(turn + 1) % 3], MOVER_TURN[(turn + 2) % 3]];
-  return [...preferred].sort((a, b) => {
+  const preferredKey = MOVER_TURN[turn];
+  return [...MOVER_KEYS].sort((a, b) => {
     const diff = (moverCounts[a] ?? 0) - (moverCounts[b] ?? 0);
     if (diff !== 0) return diff;
-    return preferred.indexOf(a) - preferred.indexOf(b);
+    if (a === preferredKey) return -1;
+    if (b === preferredKey) return 1;
+    return MOVER_KEYS.indexOf(a) - MOVER_KEYS.indexOf(b);
   });
 }
 
@@ -81,6 +85,25 @@ function trySilentMover(slotIndex, at, duration, guard, events, active, moverCou
   return null;
 }
 
+function tryTopRainBesideStatics(at, duration, guard, events, active, moverCounts, lastMoverKey) {
+  if (active.some(isMovingItem)) return null;
+  const hasStaticGif = active.some((x) => !isMovingItem(x));
+  if (!hasStaticGif) return null;
+  if ((moverCounts.top ?? 0) >= silentMoverMax("top")) return null;
+
+  // Sol/sağ yağış dengesi: sıradaki taraf doluysa bu slot’ta yağdırma.
+  const n = moverCounts.top ?? 0;
+  const preferLeft = n % 2 === 0;
+  const preferredArea = preferLeft ? "left" : "right";
+  if (active.some((x) => x.area === preferredArea)) return null;
+
+  const it = tryPickMoverKey("top", at, duration, guard, events, active, moverCounts);
+  if (!it || it.area !== preferredArea) return null;
+  moverCounts.top = n + 1;
+  lastMoverKey.current = "top";
+  return it;
+}
+
 function pickSilentTrackItem(slotIndex, keyRef, at, duration, guard, events, active, moverCounts, lastMoverKey) {
   if (active.some(isMovingItem)) {
     return (
@@ -88,6 +111,10 @@ function pickSilentTrackItem(slotIndex, keyRef, at, duration, guard, events, act
       pickSilentGif(STATIC_GIF_KEYS, keyRef, at, duration, guard, events, active)
     );
   }
+
+  // Ekranda başka gif varken sol/sağ yağış katmanı (top) öncelikli
+  const rain = tryTopRainBesideStatics(at, duration, guard, events, active, moverCounts, lastMoverKey);
+  if (rain) return rain;
 
   const mover = trySilentMover(slotIndex, at, duration, guard, events, active, moverCounts, lastMoverKey);
   if (mover) return mover;
