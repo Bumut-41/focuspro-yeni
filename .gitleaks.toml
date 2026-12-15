@@ -1,0 +1,18 @@
+# Placeholder / example values that gitleaks flags as generic-api-key.
+# Real secrets must never be committed; these allow only known false positives in history.
+
+title = "FocusProLab"
+
+[allowlist]
+description = "Vite build placeholders and .env.example templates (not live keys)"
+paths = [
+  '''^\.env\.example$''',
+]
+regexes = [
+  '''eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.e30\.placeholder''',
+  '''eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.\.\.''',
+]
+fingerprints = [
+  '''59bd395d16a52f2b121ad5855dfedc1e17423b13:.github/workflows/ci.yml:generic-api-key:42''',
+  '''6f23bc81555ff59809ef3d0c5346a4ca4df2e9d4:.env.example:generic-api-key:3''',
+]
