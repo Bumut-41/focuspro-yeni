@@ -1880,6 +1880,46 @@ html.test-touch-lock body {
   height: 100%;
 }
 
+/* Hedef şekil her zaman yağışın ve GIF'lerin üstünde */
+.test-run-target {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+/* Sağ/sol kenar yağışı — tıklanamaz, yalnızca kenar şeritlerinde (SideRain.jsx) */
+.side-rain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.side-rain-drop {
+  position: absolute;
+  top: -8%;
+  display: block;
+  animation-name: side-rain-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: top;
+}
+
+@keyframes side-rain-fall {
+  from {
+    top: -8%;
+    transform: rotate(0deg);
+  }
+  to {
+    top: 108%;
+    transform: rotate(90deg);
+  }
+}
+
 /* Araba, kedi, koşan, motorsiklet, araba korna — yatay geçiş */
 .distractor-gif-move-ltr,
 .distractor-gif-move-rtl {
@@ -2250,6 +2290,10 @@ html.test-touch-lock body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .side-rain {
+    display: none;
+  }
+
   .distractor-gif-move-ltr,
   .distractor-gif-move-rtl,
   .distractor-gif-move-down-left,

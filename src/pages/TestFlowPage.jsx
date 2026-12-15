@@ -14,6 +14,7 @@ import { ShapeView } from "../shapeUtils.jsx";
 import { useAttentionTest } from "../useAttentionTest.js";
 import { useTouchTest } from "../useTouchTest.js";
 import { DistractorGif } from "../components/DistractorGif.jsx";
+import { SideRain } from "../components/SideRain.jsx";
 import { TestParticipantGuide } from "../components/TestParticipantGuide.jsx";
 import { TargetExamplePair } from "../components/TargetExamplePair.jsx";
 import { clearStoredInviteToken, getStoredInviteToken } from "../lib/inviteStorage.js";
@@ -892,6 +893,7 @@ export default function TestFlowPage() {
           role="presentation"
           onPointerDown={handleStagePointerDown}
         >
+          <SideRain active={gifs.length > 0} />
           {gifs.map((g) => (
             <DistractorGif
               key={g.id}
@@ -901,7 +903,11 @@ export default function TestFlowPage() {
               }}
             />
           ))}
-          {scene && <ShapeView shape={scene.shape} color={scene.color} size={140} />}
+          {scene && (
+            <span className="test-run-target">
+              <ShapeView shape={scene.shape} color={scene.color} size={140} />
+            </span>
+          )}
           <p className="test-practice-banner">{t("test.practiceBanner")}</p>
         </div>
       )}
@@ -952,6 +958,7 @@ export default function TestFlowPage() {
           role="presentation"
           onPointerDown={handleStagePointerDown}
         >
+          <SideRain active={gifs.length > 0} />
           {gifs.map((g) => (
             <DistractorGif
               key={g.id}
@@ -961,7 +968,11 @@ export default function TestFlowPage() {
               }}
             />
           ))}
-          {scene && <ShapeView shape={scene.shape} color={scene.color} size={140} />}
+          {scene && (
+            <span className="test-run-target">
+              <ShapeView shape={scene.shape} color={scene.color} size={140} />
+            </span>
+          )}
         </div>
       )}
 
