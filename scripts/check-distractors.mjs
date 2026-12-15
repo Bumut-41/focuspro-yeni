@@ -34,9 +34,13 @@ const SOUND_KEYS = [
   "testere"
 ];
 
+/** Kenar yağışı GIF'leri (src/components/SideRain.jsx → RAIN_GIFS). */
+const RAIN_GIF_KEYS = ["yildiz", "baloncuk", "kalp", "begeni", "para"];
+
 const REQUIRED = [
   ...GIF_KEYS.flatMap((k) => [`${k}.gif`, `${k}.mp3`]),
-  ...SOUND_KEYS.map((k) => `${k}.mp3`)
+  ...SOUND_KEYS.map((k) => `${k}.mp3`),
+  ...RAIN_GIF_KEYS.map((k) => `yagis/${k}.gif`)
 ];
 
 const missing = REQUIRED.filter((f) => !existsSync(join(ROOT, f)));
@@ -44,7 +48,7 @@ const ok = REQUIRED.length - missing.length;
 
 console.log(`\nÇeldirici klasörü: ${ROOT}\n`);
 if (!missing.length) {
-  console.log(`Tamam: ${REQUIRED.length}/${REQUIRED.length} dosya mevcut (11 gif + 10 bağımsız ses).\n`);
+  console.log(`Tamam: ${REQUIRED.length}/${REQUIRED.length} dosya mevcut (11 gif + 10 bağımsız ses + 5 yağış gif).\n`);
   process.exit(0);
 }
 

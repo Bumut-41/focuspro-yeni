@@ -1899,6 +1899,44 @@ html.test-touch-lock body {
   z-index: 1;
 }
 
+/* Yağış GIF şeridi — kenarda, tıklanamaz; tile: boy boyu tekrar, bottom: alta oturur */
+.side-rain-gif {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(56px, 12%, 130px);
+  background-size: 100% auto;
+  opacity: 0.9;
+  animation: side-rain-gif-in 500ms ease-out;
+}
+
+.side-rain-gif--left {
+  left: 1%;
+}
+
+.side-rain-gif--right {
+  right: 1%;
+}
+
+.side-rain-gif--tile {
+  background-repeat: repeat-y;
+  background-position: center top;
+}
+
+.side-rain-gif--bottom {
+  background-repeat: no-repeat;
+  background-position: center bottom;
+}
+
+@keyframes side-rain-gif-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
 .side-rain-drop {
   position: absolute;
   top: -8%;

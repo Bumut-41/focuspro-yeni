@@ -1,18 +1,48 @@
+import { useEffect, useState } from "react";
+
 /**
  * Sağ/sol kenar şeritlerinde sürekli yağış — görsel çeldirici katmanı.
+ *
+ * İki parça karışık akar:
+ *  1) Küçük şekil damlaları (daire / yuvarlak kare / damla)
+ *  2) Yağış GIF'leri (public/distractors/yagis/*.gif) — her kenarda bir GIF,
+ *     belirli aralıkla sıradaki GIF'e geçer.
  *
  * Kurallar (bilinçli):
  * - Yalnızca çeldirici GIF penceresi açıkken görünür (`active`), yani zaten
  *   "çeldirici açık" fazlarında; faz kovaları / rapor etiketleri değişmez.
  * - Tıklanamaz (pointer-events: none) — basış, log, skor etkilenmez.
- * - Üçgen ve hedef mavisi (#2563EB) YOK: yağışa basış FA (I) sayılır,
- *   hedefle karışırsa I skoru yapay şişer.
- * - Damlalar yalnızca kenar şeritlerinde (sol ~%1–13, sağ ~%87–99), merkezdeki
- *   hedef alanına girmez.
- * - Konum/süre deterministik (Math.random yok) — her oturum aynı görünür.
+ * - Şekil damlalarında üçgen ve hedef mavisi (#2563EB) YOK: yağışa basış FA (I)
+ *   sayılır, hedefle karışırsa I skoru yapay şişer.
+ * - Yalnızca kenar şeritlerinde; merkezdeki hedef alanına girmez.
+ * - Sıra/konum deterministik (Math.random yok).
  */
 
-const DROPS_PER_SIDE = 9;
+/** Yeni yağış GIF'i eklemek: dosyayı public/distractors/yagis/ altına koy, buraya ekle,
+ *  scripts/check-distractors.mjs → RAIN_GIF_KEYS listesine de ekle. */
+const RAIN_GIFS = [
+  { key: "yildiz", mode: "tile" },
+  { key: "kalp", mode: "tile" },
+  { key: "para", mode: "tile" },
+  { key: "baloncuk", mode: "tile" },
+  { key: "begeni", mode: "bottom" } // dibe yığılan animasyon — tekrarlanmaz, alta oturur
+].map((g) => ({ ...g, src: `/distractors/yagis/${g.key}.gif` }));
+
+/** Her kenarda bir GIF kaç ms kalır (GIF döngüleri ~5–6 sn). */
+const RAIN_GIF_SWITCH_MS = 6000;
+
+/** Test sayfası açılınca GIF'leri önceden yükle — çeldirici anında takılmasın. */
+if (typeof window !== "undefined") {
+  for (const g of RAIN_GIFS) {
+    const img = new Image();
+    img.src = g.src;
+  }
+}
+
+/** Her yeni çeldirici penceresinde farklı GIF'le başlamak için sayaç (sayfa ömrü boyunca). */
+let windowCounter = 0;
+
+const DROPS_PER_SIDE = 6;
 
 /** Hedef mavisi ve üçgen yok; yumuşak, dikkat çekici ama hedefle karışmayan tonlar. */
 const DROP_COLORS = [
@@ -52,10 +82,38 @@ function dropShapeStyle(kind, size) {
   return { borderRadius: "50% 50% 50% 50% / 60% 60% 40% 40%", height: Math.round(size * 1.35) };
 }
 
+function RainGifStrip({ side, gif }) {
+  return (
+    <div
+      className={`side-rain-gif side-rain-gif--${side} side-rain-gif--${gif.mode}`}
+      style={{ backgroundImage: `url("${gif.src}")` }}
+    />
+  );
+}
+
 export function SideRain({ active }) {
+  const [step, setStep] = useState(0);
+  const [base, setBase] = useState(0);
+
+  useEffect(() => {
+    if (!active) return undefined;
+    setBase(windowCounter++);
+    setStep(0);
+    const id = setInterval(() => setStep((s) => s + 1), RAIN_GIF_SWITCH_MS);
+    return () => clearInterval(id);
+  }, [active]);
+
   if (!active) return null;
+
+  const n = RAIN_GIFS.length;
+  const leftGif = RAIN_GIFS[(base + step) % n];
+  // Sağ kenar sola göre kaydırılmış sırada — iki kenarda aynı GIF olmaz.
+  const rightGif = RAIN_GIFS[(base + step + 2) % n];
+
   return (
     <div className="side-rain" aria-hidden="true">
+      <RainGifStrip key={`left-${leftGif.key}`} side="left" gif={leftGif} />
+      <RainGifStrip key={`right-${rightGif.key}`} side="right" gif={rightGif} />
       {DROPS.map((d) => (
         <span
           key={d.id}
