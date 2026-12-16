@@ -6,13 +6,14 @@ import { profileLabel } from "../i18n/index.js";
 import { AdminPressTimeline } from "../components/AdminPressTimeline.jsx";
 import { ScoringComparisonPanel } from "../components/ScoringComparisonPanel.jsx";
 import { V5PilotComparisonPanel } from "../components/V5PilotComparisonPanel.jsx";
+import { V6PilotComparisonPanel } from "../components/V6PilotComparisonPanel.jsx";
 import {
   downloadParticipantReportFromSession,
   downloadParticipantReportV5FromSession,
   downloadPressReportFromSession,
   sessionToParticipantReportArgs
 } from "../lib/adminSessionPdf.js";
-import { getProfile } from "../profiles.js";
+import { getProfileForSession } from "../profiles.js";
 import { includesText, inDateRange } from "../lib/listFilters.js";
 import { downloadPdfFromUrl } from "../lib/triggerBlobDownload.js";
 import {
@@ -311,7 +312,7 @@ export default function AdminPage() {
           userId: sess.owner_id,
           sessionId: sess.id,
           participant: args.participant,
-          profile: args.profile || getProfile(sess.profile_key ?? "adult"),
+          profile: args.profile || getProfileForSession(sess),
           logs: args.logs,
           target: args.target,
           pressTimeline: args.pressTimeline,
@@ -1422,6 +1423,7 @@ export default function AdminPage() {
 
       {section === "/admin/testler" && (
       <>
+      <V6PilotComparisonPanel sessions={filteredSessions} dateLocale={dateLocale} />
       <V5PilotComparisonPanel sessions={filteredSessions} dateLocale={dateLocale} />
       <ScoringComparisonPanel sessions={filteredSessions} dateLocale={dateLocale} />
       <Card>

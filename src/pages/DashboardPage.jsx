@@ -13,7 +13,7 @@ import {
 } from "../lib/adminSessionPdf.js";
 import { downloadPdfFromUrl } from "../lib/triggerBlobDownload.js";
 import { deliverSessionReport, formatReportEmailStatus, sendSessionReportEmail } from "../services/emailReport.js";
-import { getProfile } from "../profiles.js";
+import { getProfileForSession } from "../profiles.js";
 import { includesText, inDateRange } from "../lib/listFilters.js";
 import { isStaleChunkError, reloadStaleChunk } from "../lib/reloadStaleChunk.js";
 import { RecordFilters } from "../components/RecordFilters.jsx";
@@ -88,7 +88,7 @@ export default function DashboardPage() {
           userId: ownerId,
           sessionId: detail.id,
           participant: args.participant,
-          profile: args.profile || getProfile(detail.profile_key ?? "adult"),
+          profile: args.profile || getProfileForSession(detail),
           logs: args.logs,
           target: args.target,
           pressTimeline: args.pressTimeline,

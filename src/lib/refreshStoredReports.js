@@ -1,4 +1,4 @@
-import { getProfile } from "../profiles.js";
+import { getProfileForSession } from "../profiles.js";
 import { computeReportMetrics } from "../reportHelpers.js";
 import { persistAllSessionPdfs } from "./persistSessionPdfs.js";
 import { sessionToParticipantReportArgs } from "./adminSessionPdf.js";
@@ -15,7 +15,7 @@ export async function refreshOneStoredReport(sessionId, { locale = "tr", saveAdm
   if (!detail.owner_id) throw new Error("owner_id yok.");
 
   const timeline = await fetchAdminPressTimeline(sessionId).catch(() => []);
-  const profile = getProfile(detail.profile_key ?? "adult");
+  const profile = getProfileForSession(detail);
   const age = detail.participant_age ?? null;
   const metrics = {
     ...computeReportMetrics(detail.logs, profile.lateResponseMs, {
@@ -23,7 +23,10 @@ export async function refreshOneStoredReport(sessionId, { locale = "tr", saveAdm
       age: Number(age) || null,
       locale
     }),
-    lateResponseMs: profile.lateResponseMs
+    lateResponseMs: profile.lateResponseMs,
+    // Senaryo etiketi korunur (silinirse V6 oturum yeniden hesaplamada V5 tempo ile açılır)
+    scenarioVersion: profile.scenarioVersion,
+    profileVariant: detail.metrics?.profileVariant ?? profile.variantKey ?? null
   };
 
   await updateSessionMetrics(detail.id, metrics);

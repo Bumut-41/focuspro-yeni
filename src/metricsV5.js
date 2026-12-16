@@ -185,8 +185,8 @@ export function collectValidOnTimeRtsV5(logs, lateMsForTrial) {
 /**
  * Ham hedef olaylarının V4 (sabit eşik) vs V5 (tempo eşik) sınıflandırması.
  */
-export function classifyTargetEventsV4V5(logs, profile, v4LateMs) {
-  const lateFn = (t) => v5LateMsForTrial(t, profile, v4LateMs);
+export function classifyTargetEventsV4V5(logs, profile, v4LateMs, lateMsForTrial = null) {
+  const lateFn = lateMsForTrial ?? ((t) => v5LateMsForTrial(t, profile, v4LateMs));
   const events = [];
   let flippedHitToLate = 0;
   let flippedLateToHit = 0;
@@ -394,7 +394,11 @@ export function computeTimingComponentsV5(behaviors, onTimeRts, age = null) {
  * @param {number|null} [age]
  * @param {object|null} [profile] tempo çözümü için
  */
-export function computeMetricsV5(logs, v4LateMs, pressTimeline = [], age = null, profile = null) {
+/**
+ * @param {{ lateMsForTrial?: (trial) => number }} [opts]  V6: deneme başına geç eşiği
+ *   (yaş + tempo). Verilmezse V5 eşiği. Geri kalan hesap V5 ile birebir aynı.
+ */
+export function computeMetricsV5(logs, v4LateMs, pressTimeline = [], age = null, profile = null, opts = {}) {
   const list = Array.isArray(logs) ? logs : [];
   if (!list.length) {
     return {
@@ -413,7 +417,7 @@ export function computeMetricsV5(logs, v4LateMs, pressTimeline = [], age = null,
     };
   }
 
-  const lateFn = (t) => v5LateMsForTrial(t, profile, v4LateMs);
+  const lateFn = opts.lateMsForTrial ?? ((t) => v5LateMsForTrial(t, profile, v4LateMs));
   const behaviors = countTrialBehaviorsV5(list, lateFn);
   const v4Behaviors = countTrialBehaviors(list, v4LateMs);
 
@@ -463,7 +467,7 @@ export function computeMetricsV5(logs, v4LateMs, pressTimeline = [], age = null,
     overall = Math.round(overall);
   }
 
-  const classification = classifyTargetEventsV4V5(list, profile, v4LateMs);
+  const classification = classifyTargetEventsV4V5(list, profile, v4LateMs, opts.lateMsForTrial ?? null);
 
   return {
     totalTrials: behaviors.totalTrials,

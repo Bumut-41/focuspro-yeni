@@ -8,7 +8,7 @@ import {
   pressStatusLabel,
   summarizePresses
 } from "../lib/pressTimelineReport.js";
-import { getProfile } from "../profiles.js";
+import { getProfileForSession } from "../profiles.js";
 import { ShapeView } from "../shapeUtils.jsx";
 import { Badge, Button, Card, CardHeader } from "./ui.jsx";
 
@@ -68,7 +68,7 @@ export function AdminPressTimeline({
   pdfBusy = false
 }) {
   const logs = session?.logs ?? [];
-  const profile = session?.profile_key ? getProfile(session.profile_key) : null;
+  const profile = session?.profile_key ? getProfileForSession(session) : null;
   const presses = enrichPressList(timeline, profile);
   const lateMs = profile?.lateResponseMs ?? 800;
   const stats = summarizePresses(presses);

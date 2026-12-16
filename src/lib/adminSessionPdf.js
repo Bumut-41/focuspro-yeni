@@ -1,6 +1,6 @@
 import { downloadAdminTimelinePdf } from "../pdfAdminTimeline.js";
 import { downloadPdf } from "../pdfReport.js";
-import { getProfile } from "../profiles.js";
+import { getProfileForSession } from "../profiles.js";
 
 /** Supabase oturum kaydı → katılımcı raporu PDF argümanları. */
 export function sessionToParticipantReportArgs(session, pressTimeline = []) {
@@ -10,7 +10,7 @@ export function sessionToParticipantReportArgs(session, pressTimeline = []) {
   if (!session?.target) {
     throw new Error("Bu test için hedef nesne kaydı bulunamadı.");
   }
-  const profile = getProfile(session.profile_key ?? "adult");
+  const profile = getProfileForSession(session);
   return {
     participant: {
       name: session.participant_name ?? "Katılımcı",

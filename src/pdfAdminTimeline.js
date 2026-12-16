@@ -14,7 +14,7 @@ import {
   summarizePresses
 } from "./lib/pressTimelineReport.js";
 import { getPdfMake } from "./lib/pdfMakeLoader.js";
-import { getProfile } from "./profiles.js";
+import { getProfileForSession } from "./profiles.js";
 
 function tableLayout() {
   return {
@@ -43,7 +43,7 @@ function scoreCell(metrics, key) {
 
 export function buildAdminTimelineDocDefinition({ session, timeline, target }) {
   const logs = session?.logs ?? [];
-  const profile = session?.profile_key ? getProfile(session.profile_key) : null;
+  const profile = session?.profile_key ? getProfileForSession(session) : null;
   const lateMs = profile?.lateResponseMs ?? 800;
   const presses = enrichPressList(timeline, profile);
   const targetTrials = logs.filter((t) => t.isTarget);

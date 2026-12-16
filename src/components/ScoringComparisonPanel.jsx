@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { getProfile } from "../profiles.js";
+import { getProfileForSession } from "../profiles.js";
 import { buildScoreComparison, formatScoreCell, timingUnavailableLabel } from "../scoreComparison.js";
 import { downloadActiveReport } from "../lib/downloadPilotReports.js";
 import { DATA_QUALITY_SCORE_RULES } from "../report/reportClinical.js";
@@ -72,7 +72,7 @@ export function ScoringComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
             });
             continue;
           }
-          const profile = getProfile(detail.profile_key ?? s.profile_key ?? "adult");
+          const profile = getProfileForSession({ ...s, ...detail, profile_key: detail.profile_key ?? s.profile_key ?? "adult" });
           const lateMs = profile.lateResponseMs;
           const age = detail.participant_age ?? s.participant_age ?? null;
           const cmp = buildScoreComparison(detail.logs, lateMs, age, timeline ?? []);

@@ -36,7 +36,7 @@ import {
   getScores,
   timelineForBucket
 } from "../reportHelpers.js";
-import { getProfile } from "../profiles.js";
+import { getProfileForSession } from "../profiles.js";
 import { ACTIVE_REPORT_SCORING_VERSION } from "../scoringVersion.js";
 
 const SCORE_TOL = 1;
@@ -629,7 +629,7 @@ function auditDistractors(logs, profile, age, pressTimeline, locale) {
  */
 export function auditSession(detail, pressTimeline = [], locale = "tr") {
   const profileKey = detail.profile_key || "adult";
-  const profile = getProfile(profileKey);
+  const profile = getProfileForSession(detail);
   const lateMs = profile.lateResponseMs;
   const age = detail.participant_age ?? null;
   const logs = detail.logs || [];

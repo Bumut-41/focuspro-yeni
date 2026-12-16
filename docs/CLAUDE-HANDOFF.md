@@ -402,3 +402,33 @@ Bu belge güncellenmeli: skor formülü, faz yapısı veya RPC imzası değişin
 3. Tüm GIF/sesleri test öncesi önden yükle; **dosyalar küçültülmeyecek**; hepsi inmeden test başlamaz.
 4. "Hareketi azalt" konusu plandan çıkarıldı.
 6. Cihaz farkları (tam ekran, asgari ekran, cihaz kaydı) — konuşulacak.
+
+---
+
+## V6 — aktif test temposu + deneysel V6 puanlama (16.12.2026)
+
+**İsimlendirme:** "V6" hem yeni test temposu (senaryo) hem yeni deneysel puanlama. Kullanıcıya giden rapor **V4** kalır.
+
+### V6 tempo (AKTİF) — `src/profiles.js` → `PROFILES_V6`
+| Grup | Görünme (yavaş/orta/hızlı) | Boş ekran | SOA |
+|---|---|---|---|
+| 6–9 (`child_6_9`) | 500/400/300 | 1700/1400/1100 | 2200/1800/1400 |
+| 10–12 (`child_10_12`) | 450/350/250 | 1550/1250/1000 | 2000/1600/1250 |
+| 13–17 (`teen`) | 400/300/**217** | 1500/1100/**833** | 1900/1400/1050 |
+| 18+ (`adult`) | 350/250/**183** | 1450/1050/**767** | 1800/1300/950 |
+Kalın: danışan önerisi 220/830 ve 180/770'in 60 Hz kare uyumlu karşılığı (SOA korunur).
+- Bölüm yapısı, süreler, GIF / ses / simge / yağış zamanları V5 ile aynı. Pratik de kişinin V6 temposunu kullanır.
+- Çocuk iki bant, ikisinin de `key`i **"child"** (onay, filtre, norm, etiket mantığı bozulmasın); bant `variantKey`.
+- `getProfile(key, { age, scenario })` — varsayılan aktif (v6). Çocukta bant yaşa göre.
+- Oturum `metrics.scenarioVersion` ("v6") + `metrics.profileVariant` kaydedilir (DB şeması değişmedi).
+- **Kayıtlı oturum açarken her zaman `getProfileForSession(session)`** kullan: etiket yoksa oturum V5 tempodur.
+- Rapor yenileme (`refreshStoredReports`, `scripts/refresh-all-reports.mjs`) `scenarioVersion`'ı korur — silme!
+- `PROFILES_V5` eski tempo; eski oturumların doğru açılması için SİLİNMEZ.
+
+### V6 puanlama (DENEYSEL, yönetici paneli) — `src/metricsV6.js`
+- V6 = V5 hesabı + yaş bandı × tempo geç yanıt eşiği:
+  6–9: 950/900/850 · 10–12: 850/800/750 · 13–17: 750/700/650 · 18+: 650/600/550 ms.
+- Geç yanıt ihmal sayılmaz → yalnızca **T** değişir (A/I/H = V5).
+- V6 yaş bandı danışmanın sınırı (6–9); V3/V4 `ageBandKey` 7–9 kullanır — bilinçli fark.
+- Yönetici → Testler: **V6PilotComparisonPanel** (V4·V5·V6 yan yana, test temposu sütunu, CSV, V6 PDF).
+- PDF: `downloadPdf({ scoringVersion: "v6" })` (`downloadV6ExperimentalReport`). E-posta/Storage hâlâ V4.

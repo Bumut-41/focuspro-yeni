@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useMemo, useState } from "react";
-import { getProfile } from "../profiles.js";
+import { getProfileForSession } from "../profiles.js";
 import {
   aggregateV5PilotReport,
   buildV4V5Comparison,
@@ -46,7 +46,7 @@ export function V5PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
         fetchAdminPressTimeline(row.id).catch(() => [])
       ]);
       if (!detail?.logs?.length) throw new Error("logs yok");
-      const profile = getProfile(detail.profile_key ?? row.profileKey ?? "adult");
+      const profile = getProfileForSession({ ...detail, profile_key: detail.profile_key ?? row.profileKey ?? "adult" });
       await downloadV5ExperimentalReport({
         participant: {
           name: detail.participant_name,
@@ -88,7 +88,7 @@ export function V5PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
             out.push({ id: s.id, name: s.participant_name || "—", error: "logs yok" });
             continue;
           }
-          const profile = getProfile(detail.profile_key ?? s.profile_key ?? "adult");
+          const profile = getProfileForSession({ ...s, ...detail, profile_key: detail.profile_key ?? s.profile_key ?? "adult" });
           const lateMs = profile.lateResponseMs;
           const age = detail.participant_age ?? s.participant_age ?? null;
           const cmp = buildV4V5Comparison(detail.logs, lateMs, age, timeline ?? [], profile);

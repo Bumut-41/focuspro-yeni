@@ -54,6 +54,38 @@ const TEEN_TEMPO = {
   fast: { soa: 1200, display: 270 }
 };
 
+/*
+ * ── V6 TEMPO (aktif, 16.12.2026) ──────────────────────────────────────────────
+ * Kaynak: klinik danışman (Enver Hoca) önerisi. Bölüm yapısı / süreler / çeldirici
+ * zamanları V5 ile AYNI; yalnızca görünme + uyaranlar arası süre (SOA) değişti.
+ * Ekran karesi (60 Hz = 16,7 ms) uyumu için 4 değer düzeltildi, SOA korunarak:
+ *   yetişkin hızlı 180→183 (boşluk 770→767), ergen hızlı 220→217 (boşluk 830→833).
+ * Geç yanıt eşikleri (yaş + tempo) V6 PUANLAMADA: src/metricsV6.js
+ */
+const ADULT_TEMPO_V6 = {
+  slow: { soa: 1800, display: 350 },
+  medium: { soa: 1300, display: 250 },
+  fast: { soa: 950, display: 183 }
+};
+const TEEN_TEMPO_V6 = {
+  slow: { soa: 1900, display: 400 },
+  medium: { soa: 1400, display: 300 },
+  fast: { soa: 1050, display: 217 }
+};
+const CHILD_6_9_TEMPO_V6 = {
+  slow: { soa: 2200, display: 500 },
+  medium: { soa: 1800, display: 400 },
+  fast: { soa: 1400, display: 300 }
+};
+const CHILD_10_12_TEMPO_V6 = {
+  slow: { soa: 2000, display: 450 },
+  medium: { soa: 1600, display: 350 },
+  fast: { soa: 1250, display: 250 }
+};
+
+/** Aktif test senaryosu (tempo) sürümü. Oturum metrics.scenarioVersion'a yazılır. */
+export const ACTIVE_SCENARIO_VERSION = "v6";
+
 function phase(endMin, name, stimulus) {
   return {
     end: endMin * MIN,
@@ -93,8 +125,37 @@ function twoMinTempoBlock(startMin, sectionLabel, first, second, firstLabel, sec
   ];
 }
 
-function adultThreeMinBlock(startMin, sectionLabel) {
-  return threeMinTempoBlock(startMin, sectionLabel, ADULT_TEMPO);
+/*
+ * Faz kurucuları — bölüm adları V5/V6'da AYNI (rapor / faz kovaları ada göre çalışır).
+ */
+function childPhasesFor(T) {
+  return [
+    ...threeMinTempoBlock(0, "Çocuk — 0–3 dk (temel)", T),
+    ...threeMinTempoBlock(3, "Çocuk — 3–6 dk (sessiz gif)", T),
+    ...twoMinTempoBlock(6, "Çocuk — 6–8 dk (sadece ses)", T.slow, T.medium, "yavaş", "orta"),
+    ...threeMinTempoBlock(8, "Çocuk — 8–11 dk (sessiz + sesli gif)", T),
+    ...twoMinTempoBlock(11, "Çocuk — 11–13 dk (kapanış)", T.medium, T.fast, "orta", "hızlı")
+  ];
+}
+
+function teenPhasesFor(T) {
+  return [
+    ...threeMinTempoBlock(0, "Ergen — 0–3 dk (temel)", T),
+    ...threeMinTempoBlock(3, "Ergen — 3–6 dk (sessiz gif)", T),
+    ...threeMinTempoBlock(6, "Ergen — 6–9 dk (sadece ses)", T),
+    ...threeMinTempoBlock(9, "Ergen — 9–12 dk (sessiz + sesli gif)", T),
+    ...threeMinTempoBlock(12, "Ergen — 12–15 dk (kapanış)", T)
+  ];
+}
+
+function adultPhasesFor(T) {
+  return [
+    ...threeMinTempoBlock(0, "Yetişkin — 0–3 dk (temel)", T),
+    ...threeMinTempoBlock(3, "Yetişkin — 3–6 dk (sessiz gif)", T),
+    ...threeMinTempoBlock(6, "Yetişkin — 6–9 dk (sadece ses)", T),
+    ...threeMinTempoBlock(9, "Yetişkin — 9–12 dk (sessiz + sesli gif)", T),
+    ...threeMinTempoBlock(12, "Yetişkin — 12–15 dk (kapanış)", T)
+  ];
 }
 
 /**
@@ -121,14 +182,8 @@ function distractorRampPhases(startMin, endMin, baseName, sectionStartStimulus) 
   return phases;
 }
 
-/** Çocuk — 13 dk; bölüm içinde yavaş→orta→hızlı (2 dk’lık bölümlerde çift tempo) */
-const childPhases = [
-  ...threeMinTempoBlock(0, "Çocuk — 0–3 dk (temel)", CHILD_TEMPO),
-  ...threeMinTempoBlock(3, "Çocuk — 3–6 dk (sessiz gif)", CHILD_TEMPO),
-  ...twoMinTempoBlock(6, "Çocuk — 6–8 dk (sadece ses)", CHILD_TEMPO.slow, CHILD_TEMPO.medium, "yavaş", "orta"),
-  ...threeMinTempoBlock(8, "Çocuk — 8–11 dk (sessiz + sesli gif)", CHILD_TEMPO),
-  ...twoMinTempoBlock(11, "Çocuk — 11–13 dk (kapanış)", CHILD_TEMPO.medium, CHILD_TEMPO.fast, "orta", "hızlı")
-];
+/** Çocuk — 13 dk; bölüm içinde yavaş→orta→hızlı (2 dk’lık bölümlerde çift tempo) — V5 tempo */
+const childPhases = childPhasesFor(CHILD_TEMPO);
 
 const childSilentGif = buildSilentGifWindow(3 * MIN, 6 * MIN);
 const childGif = mergeGifEvents([
@@ -147,14 +202,8 @@ const childDecoys = buildDecoyEvents(
   childGif
 );
 
-/** Yetişkin — 15 dk: 5×3 dk; her 3 dk içinde yavaş → orta → hızlı */
-const adultPhases = [
-  ...adultThreeMinBlock(0, "Yetişkin — 0–3 dk (temel)"),
-  ...adultThreeMinBlock(3, "Yetişkin — 3–6 dk (sessiz gif)"),
-  ...adultThreeMinBlock(6, "Yetişkin — 6–9 dk (sadece ses)"),
-  ...adultThreeMinBlock(9, "Yetişkin — 9–12 dk (sessiz + sesli gif)"),
-  ...adultThreeMinBlock(12, "Yetişkin — 12–15 dk (kapanış)")
-];
+/** Yetişkin — 15 dk: 5×3 dk; her 3 dk içinde yavaş → orta → hızlı — V5 tempo */
+const adultPhases = adultPhasesFor(ADULT_TEMPO);
 
 const adultSilentGif = buildSilentGifWindow(3 * MIN, 6 * MIN);
 const adultGif = mergeGifEvents([
@@ -172,14 +221,8 @@ const adultDecoys = buildDecoyEvents(
   adultGif
 );
 
-/** Ergen — 15 dk: yetişkinle aynı yapı, biraz daha yumuşak tempo */
-const teenPhases = [
-  ...threeMinTempoBlock(0, "Ergen — 0–3 dk (temel)", TEEN_TEMPO),
-  ...threeMinTempoBlock(3, "Ergen — 3–6 dk (sessiz gif)", TEEN_TEMPO),
-  ...threeMinTempoBlock(6, "Ergen — 6–9 dk (sadece ses)", TEEN_TEMPO),
-  ...threeMinTempoBlock(9, "Ergen — 9–12 dk (sessiz + sesli gif)", TEEN_TEMPO),
-  ...threeMinTempoBlock(12, "Ergen — 12–15 dk (kapanış)", TEEN_TEMPO)
-];
+/** Ergen — 15 dk: yetişkinle aynı yapı, biraz daha yumuşak tempo — V5 tempo */
+const teenPhases = teenPhasesFor(TEEN_TEMPO);
 
 const teenSilentGif = buildSilentGifWindow(3 * MIN, 6 * MIN);
 const teenGif = mergeGifEvents([
@@ -197,7 +240,8 @@ const teenDecoys = buildDecoyEvents(
   teenGif
 );
 
-export const PROFILES = {
+/** V5 tempo (16.12.2026 öncesi testler). Eski oturumların raporu bununla açılır. */
+export const PROFILES_V5 = {
   child: {
     key: "child",
     label: "Çocuk (6–12)",
@@ -236,6 +280,58 @@ export const PROFILES = {
     decoyEvents: adultDecoys
   }
 };
+for (const p of Object.values(PROFILES_V5)) p.scenarioVersion = "v5";
+
+/**
+ * V6 tempo — AKTİF. Bölüm yapısı, çeldirici / simge / yağış zamanları V5 ile aynı nesneler.
+ * Çocuk iki yaş bandına ayrıldı; ikisinin de `key`i "child" (onay, filtre, norm, etiket
+ * mantığı kategori üzerinden çalışmaya devam eder) — bant `variantKey`de.
+ */
+export const PROFILES_V6 = {
+  child_6_9: {
+    ...PROFILES_V5.child,
+    variantKey: "child_6_9",
+    label: "Çocuk (6–9)",
+    phases: childPhasesFor(CHILD_6_9_TEMPO_V6),
+    scenarioVersion: "v6"
+  },
+  child_10_12: {
+    ...PROFILES_V5.child,
+    variantKey: "child_10_12",
+    label: "Çocuk (10–12)",
+    phases: childPhasesFor(CHILD_10_12_TEMPO_V6),
+    scenarioVersion: "v6"
+  },
+  teen: {
+    ...PROFILES_V5.teen,
+    variantKey: "teen",
+    phases: teenPhasesFor(TEEN_TEMPO_V6),
+    scenarioVersion: "v6"
+  },
+  adult: {
+    ...PROFILES_V5.adult,
+    variantKey: "adult",
+    phases: adultPhasesFor(ADULT_TEMPO_V6),
+    scenarioVersion: "v6"
+  }
+};
+
+/** Çocuk bandı (V6): 6–9 → child_6_9, 10–12 (ve yaş bilinmiyorsa) → child_10_12. */
+export function childBandFromAge(age) {
+  const n = Number(age);
+  if (Number.isFinite(n) && n <= 9) return "child_6_9";
+  return "child_10_12";
+}
+
+/** Kategori anahtarları (child / teen / adult) — aktif senaryo, çocuk varsayılan bandı 10–12. */
+export const PROFILES = {
+  child: PROFILES_V6.child_10_12,
+  teen: PROFILES_V6.teen,
+  adult: PROFILES_V6.adult
+};
+
+/** Kontrol betikleri için tüm aktif varyantlar. */
+export const ACTIVE_PROFILE_VARIANTS = PROFILES_V6;
 
 export function ageFromBirthDate(isoDate) {
   if (!isoDate) return null;
@@ -256,12 +352,34 @@ export function profileKeyFromAge(age) {
   return "adult";
 }
 
-export function getProfile(key) {
-  const base = PROFILES[key] ?? PROFILES.adult;
+/**
+ * @param {string} key  child | teen | adult
+ * @param {{ age?: number|null, scenario?: "v5"|"v6" }} [opts]
+ *   scenario verilmezse AKTİF (v6). Çocukta bant yaşa göre seçilir.
+ */
+export function getProfile(key, opts = {}) {
+  const scenario = opts.scenario ?? ACTIVE_SCENARIO_VERSION;
+  let base;
+  if (scenario === "v5") base = PROFILES_V5[key] ?? PROFILES_V5.adult;
+  else if (key === "child") base = PROFILES_V6[childBandFromAge(opts.age)];
+  else base = PROFILES_V6[key] ?? PROFILES_V6.adult;
   if (DISTRACTOR_ONLY_QA) return applyDistractorOnlyQa(base);
   if (DISTRACTOR_GIF_SECTIONS_QA) return applyDistractorGifSectionsQa(base);
   if (DISTRACTOR_SECTIONS_ONLY_QA) return applyDistractorSectionsOnlyQa(base);
   return base;
+}
+
+/**
+ * Kayıtlı oturumun gerçekte çalıştığı profil (rapor / yeniden hesaplama için).
+ * metrics.scenarioVersion yoksa oturum V6 öncesidir → V5 tempo.
+ */
+export function getProfileForSession(session) {
+  const s = session ?? {};
+  const scenario = s.metrics?.scenarioVersion ?? s.scenario_version ?? "v5";
+  return getProfile(s.profile_key ?? s.profileKey ?? "adult", {
+    scenario,
+    age: s.participant_age ?? s.age ?? null
+  });
 }
 
 /** 30 sn deneme; sonuç kaydedilmez. Süre notasyonu: 0.5 = 5. sn, 0.11 = 11. sn … */
@@ -311,8 +429,35 @@ const PRACTICE_SOUND = mergeSoundEvents([
   buildSoloSoundWindow(PRACTICE_MS.soundStart, PRACTICE_MS.combinedStart)
 ]);
 
+/** Profilin kendi yavaş / orta / hızlı temposu (ilk 3 dk bloğundan). */
+function tempoOfProfile(profile) {
+  const pick = (re) => profile.phases.find((ph) => re.test(ph.name));
+  const slow = pick(/yavaş/);
+  const medium = pick(/orta/);
+  const fast = pick(/hızlı/);
+  if (!slow || !medium || !fast) return null;
+  const t = (ph) => ({ stimulus: ph.stimulus, gap: ph.gap });
+  return { slow: t(slow), medium: t(medium), fast: t(fast) };
+}
+
+/** V6: pratik, kişinin kendi V6 temposuyla (aynı bölüm sırası / çeldiriciler). */
+function practicePhasesFromTempo(T) {
+  return [
+    { end: 5_000, name: "Deneme — çeldirici yok", ...T.slow },
+    { end: 11_000, name: "Deneme — sessiz gif", ...T.medium },
+    { end: 18_000, name: "Deneme — sadece ses", ...T.medium },
+    { end: 26_000, name: "Deneme — kombine", ...T.fast },
+    { end: PRACTICE_DURATION_MS, name: "Deneme — çeldirici yok", ...T.medium }
+  ];
+}
+
 export function getPracticeProfile(profile) {
-  const phases = profile.key === "child" ? PRACTICE_CHILD_PHASES : PRACTICE_ADULT_TEEN_PHASES;
+  const v6Tempo = profile.scenarioVersion === "v6" ? tempoOfProfile(profile) : null;
+  const phases = v6Tempo
+    ? practicePhasesFromTempo(v6Tempo)
+    : profile.key === "child"
+      ? PRACTICE_CHILD_PHASES
+      : PRACTICE_ADULT_TEEN_PHASES;
   return {
     ...profile,
     isPractice: true,

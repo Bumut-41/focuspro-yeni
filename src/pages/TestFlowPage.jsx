@@ -66,7 +66,7 @@ export default function TestFlowPage() {
   const [clientSearch, setClientSearch] = useState("");
   const [practiceCompleted, setPracticeCompleted] = useState(false);
   const [countdown, setCountdown] = useState(null);
-  const [activeTestProfile, setActiveTestProfile] = useState(() => getProfile(pkey));
+  const [activeTestProfile, setActiveTestProfile] = useState(() => getProfile("adult"));
 
   const spaceDoneLock = useRef(false);
   const spaceScreenRef = useRef(null);
@@ -79,14 +79,14 @@ export default function TestFlowPage() {
   const audioRef = useRef(null);
   const pdfSavedRef = useRef(false);
   const reportClientIdRef = useRef(null);
-  const profile = getProfile(pkey);
+  const profile = getProfile(pkey, { age: Number(age) || null });
   const { setImmersive } = useTestChrome();
 
   useEffect(() => {
     if (["form", "prep", "spaceCheck", "audioCheck", "guide"].includes(step)) {
-      setActiveTestProfile(getProfile(pkey));
+      setActiveTestProfile(getProfile(pkey, { age: Number(age) || null }));
     }
-  }, [pkey, step]);
+  }, [pkey, age, step]);
 
   const isImmersiveStep =
     step === "guide" ||
@@ -191,7 +191,10 @@ export default function TestFlowPage() {
             age: Number(age) || null,
             locale
           }),
-          lateResponseMs: profile.lateResponseMs
+          lateResponseMs: profile.lateResponseMs,
+          // Hangi tempo senaryosu ile alındı (rapor yeniden hesaplama / V6 puanlama bunu okur)
+          scenarioVersion: profile.scenarioVersion ?? "v6",
+          profileVariant: profile.variantKey ?? pkey
         };
         const participantSnap = { name, age, birthDate: birth, gender };
         const pressSnap = timeline ?? [];
@@ -336,7 +339,7 @@ export default function TestFlowPage() {
     (snapshot, targetSnap, timeline) => {
       if (activeTestProfile.isPractice) {
         setPracticeCompleted(true);
-        setActiveTestProfile(getProfile(pkey));
+        setActiveTestProfile(getProfile(pkey, { age: Number(age) || null }));
         setStep("brief");
         return;
       }
@@ -491,7 +494,7 @@ export default function TestFlowPage() {
 
   function startPractice() {
     if (!spaceVerified || !audioVerified) return;
-    setActiveTestProfile(getPracticeProfile(getProfile(pkey)));
+    setActiveTestProfile(getPracticeProfile(getProfile(pkey, { age: Number(age) || null })));
     beginCountdown("practice");
   }
 
@@ -500,7 +503,7 @@ export default function TestFlowPage() {
     setLogs([]);
     setSessionId(null);
     pdfSavedRef.current = false;
-    setActiveTestProfile(getProfile(pkey));
+    setActiveTestProfile(getProfile(pkey, { age: Number(age) || null }));
     beginCountdown("main");
   }
 

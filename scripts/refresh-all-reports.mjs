@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "playwright";
 import { computeReportMetrics } from "../src/reportHelpers.js";
-import { getProfile } from "../src/profiles.js";
+import { getProfileForSession } from "../src/profiles.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
@@ -110,7 +110,7 @@ async function main() {
           .eq("session_id", s.id)
           .maybeSingle();
         const timeline = tlRow?.timeline ?? [];
-        const profile = getProfile(s.profile_key ?? "adult");
+        const profile = getProfileForSession(s);
         const age = s.participant_age ?? null;
         const metrics = {
           ...computeReportMetrics(s.logs, profile.lateResponseMs, {
@@ -118,7 +118,10 @@ async function main() {
             age: Number(age) || null,
             locale: "tr"
           }),
-          lateResponseMs: profile.lateResponseMs
+          lateResponseMs: profile.lateResponseMs,
+          // Senaryo etiketi korunur (silinirse V6 oturum yeniden hesaplamada V5 tempo ile açılır)
+          scenarioVersion: profile.scenarioVersion,
+          profileVariant: s.metrics?.profileVariant ?? profile.variantKey ?? null
         };
 
         const { error: upErr } = await sb.from("test_sessions").update({ metrics }).eq("id", s.id);

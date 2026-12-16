@@ -9,6 +9,7 @@ import {
   computeDetailedMetricsV3,
   computeDetailedMetricsV4,
   computeDetailedMetricsV5,
+  computeDetailedMetricsV6,
   formatDurationSeconds,
   getDistractorSummaryMatrix,
   getGlobalIndexZScores,
@@ -86,6 +87,7 @@ function coverHeader(locale = "tr", scoringVersion = ACTIVE_REPORT_SCORING_VERSI
   else if (scoringVersion === "v3") subtitle = `${pdf.coverSubtitle} — V3 (dahili / arşiv)`;
   else if (scoringVersion === "v4") subtitle = pdf.coverSubtitle;
   else if (scoringVersion === "v5") subtitle = `${pdf.coverSubtitle} — V5 DENEYSEL (dahili / klinik değil)`;
+  else if (scoringVersion === "v6") subtitle = `${pdf.coverSubtitle} — V6 DENEYSEL (dahili / klinik değil)`;
   else if (scoringVersion === "v1") subtitle = `${pdf.coverSubtitle} — V1 (dahili / arşiv)`;
   return {
     margin: [-36, -36, 16, 20],
@@ -370,7 +372,7 @@ const PERF_BAND_LABELS = {
 function buildPerformanceLevelTable(scores, profileKey, locale, scoringVersion) {
   const pdf = getReportPdfStrings(locale);
   const NORM_LEVELS = getNormLevels(locale);
-  const isV4 = scoringVersion === "v4" || scoringVersion === "v5";
+  const isV4 = scoringVersion === "v4" || scoringVersion === "v5" || scoringVersion === "v6";
   const labelMap = PERF_BAND_LABELS[locale] || PERF_BAND_LABELS.tr;
 
   let indices;
@@ -444,7 +446,7 @@ function buildNormComparison(scores, profileKey, locale = "tr", scoringVersion =
   const pdf = getReportPdfStrings(locale);
 
   // V4/V5: Z/norm tablosu yok; performans düzeyi (zorluk bantları)
-  if (scoringVersion === "v4" || scoringVersion === "v5") {
+  if (scoringVersion === "v4" || scoringVersion === "v5" || scoringVersion === "v6") {
     return [
       sectionTitle(pdf.perfLevel, false),
       {
@@ -555,11 +557,15 @@ export function buildDocDefinition({
   const isV2 = scoringVersion === "v2";
   const isV3 = scoringVersion === "v3";
   const isV4 = scoringVersion === "v4";
-  const isV5 = scoringVersion === "v5";
+  const isV6 = scoringVersion === "v6";
+  // V6 = V5 hesabı + yaş/tempo geç eşiği → rapor akışında V5 dalını kullanır
+  const isV5 = scoringVersion === "v5" || isV6;
   const isPilot = isV2 || isV3 || isV4 || isV5;
   const noSpeedTiming = isV3 || isV4 || isV5;
   // Kullanıcıya sunulan rapor V4; V1–V3/V5 yalnızca açık scoringVersion ile (admin / araştırma)
-  const metrics = isV5
+  const metrics = isV6
+    ? computeDetailedMetricsV6(logs, profile.lateResponseMs, metricOpts, age, profile)
+    : isV5
     ? computeDetailedMetricsV5(logs, profile.lateResponseMs, metricOpts, age, profile)
     : isV4
       ? computeDetailedMetricsV4(logs, profile.lateResponseMs, metricOpts, age)
@@ -671,8 +677,12 @@ export function buildDocDefinition({
   const durationMin = Math.round(profile.durationMs / 60000);
   let timingFormula;
   if (isV5 || isV4 || isV3) {
-    const tag = isV5 ? "V5" : isV4 ? "V4" : "V3";
-    const tempoNote = isV5 ? " · tempo geç eşiği (yetişkin 700/650/600)" : "";
+    const tag = isV6 ? "V6" : isV5 ? "V5" : isV4 ? "V4" : "V3";
+    const tempoNote = isV6
+      ? ` · yaş+tempo geç eşiği ${Object.values(metrics.tempoLateMs || {}).join("/")} ms (${metrics.v6Band || "—"})`
+      : isV5
+        ? " · tempo geç eşiği (yetişkin 700/650/600)"
+        : "";
     timingFormula = metrics.timingUnavailable
       ? `${tag} T: hesaplanamadı (${metrics.timingReason || "yetersiz RT"})`
       : `${tag} T = (Stab. ${metrics.timingRtStability ?? "—"}×0.55) + (Geç ${metrics.timingLateResponse ?? "—"}×0.45) = ${scores.timing ?? "—"} · ham medyan RT ${metrics.medianReaction ?? "—"} ms · ort ${metrics.avgReaction ?? "—"} · SD ${metrics.rtStd ?? "—"} · CV ${metrics.cv ?? "—"} · yaş bandı ${metrics.ageBandLabel || "—"} (ref ${metrics.ageReferenceRtMs ?? "—"} ms, skor değil) · K=${metrics.stabilityK ?? "—"} exploratory${tempoNote}`;
@@ -761,8 +771,9 @@ export function buildDocDefinition({
       ...(isV5
         ? [
             {
-              text:
-                "Bu rapor V5 DENEYSEL pilottur. Ana endeksler V5 ile hesaplanmıştır (tempo geç eşiği, A/H alt bileşenler). Klinik karar, danışan e-postası veya resmi arşiv için kullanılmaz — resmi skor V4’tür. Faz tabloları kısmen profil geç eşiğini kullanabilir.",
+              text: isV6
+                ? `Bu rapor V6 DENEYSELDİR. Ana endeksler V6 ile hesaplanmıştır (V5 hesabı + yaş ve tempoya göre geç yanıt eşiği: ${Object.values(metrics.tempoLateMs || {}).join(" / ")} ms). Test temposu: ${profile.scenarioVersion === "v6" ? "V6" : "V6 öncesi (V5) — eşikler bu tempo için tasarlanmadı"}. Klinik karar, danışan e-postası veya resmi arşiv için kullanılmaz — resmi skor V4’tür.`
+                : "Bu rapor V5 DENEYSEL pilottur. Ana endeksler V5 ile hesaplanmıştır (tempo geç eşiği, A/H alt bileşenler). Klinik karar, danışan e-postası veya resmi arşiv için kullanılmaz — resmi skor V4’tür. Faz tabloları kısmen profil geç eşiğini kullanabilir.",
               fontSize: 8,
               color: "#b45309",
               margin: [0, 0, 0, 10]
@@ -770,7 +781,7 @@ export function buildDocDefinition({
             ...(metrics.timingUnavailable
               ? [
                   {
-                    text: `V5 T hesaplanamadı (${metrics.timingReason || "yetersiz veri"}). Genel skor üretilmedi.`,
+                    text: `${isV6 ? "V6" : "V5"} T hesaplanamadı (${metrics.timingReason || "yetersiz veri"}). Genel skor üretilmedi.`,
                     fontSize: 9,
                     color: "#dc2626",
                     margin: [0, 0, 0, 10]
@@ -1422,7 +1433,7 @@ export async function createPdfBlob(args) {
   });
 }
 
-const RESEARCH_SCORING_VERSIONS = new Set(["v1", "v2", "v3", "v4", "v5"]);
+const RESEARCH_SCORING_VERSIONS = new Set(["v1", "v2", "v3", "v4", "v5", "v6"]);
 
 export async function downloadPdf(args) {
   const pdfMake = await getPdfMake();

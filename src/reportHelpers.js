@@ -21,6 +21,7 @@ import { computeMetricsV2 } from "./metricsV2.js";
 import { computeMetricsV3 } from "./metricsV3.js";
 import { computeMetricsV4 } from "./metricsV4.js";
 import { computeMetricsV5 } from "./metricsV5.js";
+import { computeMetricsV6 } from "./metricsV6.js";
 import { getBaselineAndClosingBuckets } from "./report/phaseBuckets.js";
 import { buildReportPhaseBuckets, logsForBucket } from "./report/phaseBuckets.js";
 import { normLevelFromZ, normLevelTextFromZ, normZScore } from "./reportNorms.js";
@@ -202,6 +203,28 @@ export function computeDetailedMetricsV5(logs, lateMs, metricOptions = null, age
     flags: [
       ...(base.flags || []).filter((f) => !String(f).startsWith("V4:") && !String(f).startsWith("V3:")),
       ...(v5.flags || [])
+    ]
+  };
+}
+
+/** V6 deneysel: V5 + yaş/tempo geç eşikleri (src/metricsV6.js). */
+export function computeDetailedMetricsV6(logs, lateMs, metricOptions = null, age = null, profile = null) {
+  const opts = normalizeMetricOptions(metricOptions, age);
+  const base = computeDetailedMetricsV4(logs, lateMs, opts, age);
+  const v6 = computeMetricsV6(logs, lateMs, opts.pressTimeline ?? [], opts.age ?? age, profile);
+  return {
+    ...base,
+    ...v6,
+    attentionScore: v6.attentionScore,
+    impulseScore: v6.impulseScore,
+    speedScore: v6.speedScore,
+    consistencyScore: v6.consistencyScore,
+    overallScore: v6.overallScore,
+    version: "v6",
+    experimental: true,
+    flags: [
+      ...(base.flags || []).filter((f) => !String(f).startsWith("V4:") && !String(f).startsWith("V3:")),
+      ...(v6.flags || [])
     ]
   };
 }
