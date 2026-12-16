@@ -375,3 +375,30 @@ Operasyon / güvenlik checklist: `docs/OPS-SECURITY.md`. CI: `.github/workflows/
 - Kayıtlı raporlar toplu V4 yenilenebilir (`refresh-reports` / admin panel).
 
 Bu belge güncellenmeli: skor formülü, faz yapısı veya RPC imzası değişince §5–§9’u revize et.
+
+---
+
+## Aralık 2026 — Claude ile yapılan değişiklikler (16.12.2026)
+
+**ANA KURAL:** Hedefin çevresindeki yasak bölgeye (yükseklik %32–%68, genişlik %30–%70) hiçbir GIF / simge girmez. `scripts/check-decoys.mjs` + `validate-scenario` CI'da denetler.
+
+### Hedef-benzeri simgeler (decoy) — `src/distractors/decoys/schedule.js`, `src/components/DecoyLayer.jsx`
+- 17 mavi benzer simge (hedefin kendisi asla yok), hedefle aynı boyut (140 px), hedefin tam üstü/altı.
+- Yalnızca GIF'li bloklarda (sessiz gif + sesli/sessiz gif); sadece ses, temel, kapanış ve pratikte YOK.
+- Her 10 sn'de bir (GIF aralığı 4 sn × 2,5) → blok başına 18, test başına 36; süre deseni 8/8/4 sn.
+- Üst/alt sırayla; kedi/koşan alt banttan geçerken alt yerine üst.
+- Basışlarda `decoysOnScreen` loglanır; **skor (V4) değişmedi**. Yeni şekiller merkez uyaran havuzuna eklenmedi (sabit şekil sırası korunur).
+
+### Yağış GIF'leri — `RAIN_GIF_KEYS` (constants.js), `public/distractors/yagis/`
+- Ayrı yağış katmanı (SideRain) KALDIRILDI. Yağış = top gibi dikey düşen sessiz GIF (aynı hız/animasyon, 8 sn, kenar sütunu).
+- Top'a özel tüm kurallar "her dikey GIF" için genellendi (`isVerticalKey`): yağan kenarda sabit GIF yok, yağış varken kedi/koşan yok.
+- İki dikey GIF farklı kenarlarda aynı anda olabilir (iki kenardan yağış).
+- Her yağış GIF'i test başına tam 3 kez (sessiz 2 + kombine 1). `scripts/check-rain-gifs.mjs` CI'da denetler.
+- `RAIN_GIF_KEYS`, `DISTRACTOR_GIF_KEYS`'e EKLENMEZ (o liste sesli gif havuzu).
+
+### Kararlaştırılan ama henüz yapılmayanlar (standartlaştırma)
+1. Uyaranları test saatine çivile (kayma birikmesin); ergen süreleri 483/333/267 ms (boşluk 1617/1267/933, tur süresi korunur); RT'yi gerçek çizim karesinden ölç; her denemenin gerçek süresini logla.
+2. Sekme/pencere ayrılmalarını algıla → **yalnızca raporda işaretle** (test kesilmez, skor değişmez).
+3. Tüm GIF/sesleri test öncesi önden yükle; **dosyalar küçültülmeyecek**; hepsi inmeden test başlamaz.
+4. "Hareketi azalt" konusu plandan çıkarıldı.
+6. Cihaz farkları (tam ekran, asgari ekran, cihaz kaydı) — konuşulacak.
