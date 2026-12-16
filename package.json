@@ -10,8 +10,9 @@
     "setup-hooks": "git config core.hooksPath .githooks",
     "sync": "node scripts/sync-github.mjs",
     "check-distractors": "node scripts/check-distractors.mjs",
+    "check-decoys": "node scripts/check-decoys.mjs",
     "check:security": "node scripts/check-security-basics.mjs",
-    "ci": "npm run check:security && npm run check-distractors && npm run build",
+    "ci": "npm run check:security && npm run check-distractors && npm run check-decoys && npm run build",
     "render-onboarding-video": "node scripts/render-onboarding-video.mjs",
     "render-tanitim-video": "node scripts/render-tanitim-video.mjs",
     "refresh-reports": "node scripts/refresh-all-reports.mjs"

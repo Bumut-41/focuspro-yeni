@@ -1890,6 +1890,26 @@ html.test-touch-lock body {
   line-height: 0;
 }
 
+/* Hedef-benzeri simgeler (DecoyLayer.jsx) — hedefin tam üstü / altı.
+   ANA KURAL: hedefin yasak bölgesi (yükseklik %32–%68) asla ihlal edilmez:
+   üst simgenin alt kenarı %30'da, alt simgenin üst kenarı %70'te sabit. */
+.decoy-slot {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  pointer-events: none;
+  line-height: 0;
+  transform: translateX(-50%);
+}
+
+.decoy-slot--up {
+  bottom: 70%;
+}
+
+.decoy-slot--down {
+  top: 70%;
+}
+
 /* Sağ/sol kenar yağışı — tıklanamaz, yalnızca kenar şeritlerinde (SideRain.jsx) */
 .side-rain {
   position: absolute;

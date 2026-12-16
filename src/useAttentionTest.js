@@ -10,6 +10,7 @@ import {
 } from "./constants.js";
 import { isMovingItem, pairViolatesPlacement } from "./gifPlacement.js";
 import { pickSeeded, resetSeed, seededRandom } from "./random.js";
+import { activeDecoysAt } from "./distractors/decoys/schedule.js";
 
 /** Takip edilecek hedef şekil (tüm test boyunca sabit). */
 const FIXED_TARGET_SHAPE = "triangle";
@@ -22,6 +23,9 @@ export function useAttentionTest(profile, { onFinished } = {}) {
   const [target, setTarget] = useState(null);
   const [scene, setScene] = useState(null);
   const [gifs, setGifs] = useState([]);
+  /** Hedefin üstünde/altında hedef-benzeri simgeler (profile.decoyEvents). */
+  const [decoys, setDecoys] = useState([]);
+  const decoysRef = useRef([]);
   const [running, setRunning] = useState(false);
   const [testElapsedMs, setTestElapsedMs] = useState(0);
 
@@ -118,6 +122,8 @@ export function useAttentionTest(profile, { onFinished } = {}) {
     gifKeysOnScreen.current.clear();
     gifMetaOnScreen.current = [];
     setGifs([]);
+    decoysRef.current = [];
+    setDecoys([]);
   }, [clearEvents, stopAudio]);
 
   const removeGif = useCallback((id) => {
@@ -293,6 +299,14 @@ export function useAttentionTest(profile, { onFinished } = {}) {
           showGif(i);
         }
       });
+      // Hedef-benzeri simgeler: test saatine göre aç/kapa (planlanan aralık dışında asla görünmez).
+      const activeDecoys = activeDecoysAt(profile.decoyEvents, now);
+      const prevIds = decoysRef.current.map((d) => d.id).join("|");
+      const nextIds = activeDecoys.map((d) => d.id).join("|");
+      if (prevIds !== nextIds) {
+        decoysRef.current = activeDecoys;
+        setDecoys(activeDecoys);
+      }
       profile.soundEvents.forEach((ev, i) => {
         if (soundEventsFiredRef.current.has(i)) return;
         if (now >= ev.at) {
@@ -304,7 +318,7 @@ export function useAttentionTest(profile, { onFinished } = {}) {
       eventTimers.current.push(distractorClockRef.current);
     };
     tick();
-  }, [clearEvents, elapsedMs, profile.gifEvents, profile.soundEvents, playSolo, showGif]);
+  }, [clearEvents, elapsedMs, profile.gifEvents, profile.soundEvents, profile.decoyEvents, playSolo, showGif]);
 
   const flushTrial = useCallback(() => {
     const t = trialRef.current;
@@ -486,7 +500,11 @@ export function useAttentionTest(profile, { onFinished } = {}) {
       isWrongSymbol: Boolean(onScreen && t && !t.isTarget),
       errorType,
       isCorrectHit,
-      reactionMs
+      reactionMs,
+      // Basış anında üst/alt bölgede hedef-benzeri simge var mıydı (skor etkilenmez; analiz için)
+      decoysOnScreen: decoysRef.current.length
+        ? decoysRef.current.map((d) => ({ id: d.decoyId, shape: d.shape, color: d.color, zone: d.zone }))
+        : null
     });
   }, [elapsedMs, profile.lateResponseMs]);
 
@@ -590,6 +608,7 @@ export function useAttentionTest(profile, { onFinished } = {}) {
     target,
     scene,
     gifs,
+    decoys,
     running,
     testElapsedMs,
     testDurationMs: profile.durationMs,

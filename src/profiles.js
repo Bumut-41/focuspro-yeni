@@ -19,6 +19,7 @@ import {
   applyDistractorOnlyQa,
   applyDistractorSectionsOnlyQa
 } from "./testQaMode.js";
+import { buildDecoyEvents } from "./distractors/decoys/schedule.js";
 
 const MIN = 60_000;
 const DISTRACTOR_RAMP_STEP_MS = 30_000;
@@ -128,6 +129,15 @@ const childGif = mergeGifEvents([
 
 const childSound = mergeSoundEvents([buildSoloSoundWindow(6 * MIN, 8 * MIN)]);
 
+/** Hedef-benzeri simgeler: yalnızca GIF'li bloklar (sessiz gif + sesli/sessiz gif). */
+const childDecoys = buildDecoyEvents(
+  [
+    { start: 3 * MIN, end: 6 * MIN },
+    { start: 8 * MIN, end: 11 * MIN }
+  ],
+  childGif
+);
+
 /** Yetişkin — 15 dk: 5×3 dk; her 3 dk içinde yavaş → orta → hızlı */
 const adultPhases = [
   ...adultThreeMinBlock(0, "Yetişkin — 0–3 dk (temel)"),
@@ -143,6 +153,14 @@ const adultGif = mergeGifEvents([
 ]);
 
 const adultSound = mergeSoundEvents([buildSoloSoundWindow(6 * MIN, 9 * MIN)]);
+
+const adultDecoys = buildDecoyEvents(
+  [
+    { start: 3 * MIN, end: 6 * MIN },
+    { start: 9 * MIN, end: 12 * MIN }
+  ],
+  adultGif
+);
 
 /** Ergen — 15 dk: yetişkinle aynı yapı, biraz daha yumuşak tempo */
 const teenPhases = [
@@ -160,6 +178,14 @@ const teenGif = mergeGifEvents([
 
 const teenSound = mergeSoundEvents([buildSoloSoundWindow(6 * MIN, 9 * MIN)]);
 
+const teenDecoys = buildDecoyEvents(
+  [
+    { start: 3 * MIN, end: 6 * MIN },
+    { start: 9 * MIN, end: 12 * MIN }
+  ],
+  teenGif
+);
+
 export const PROFILES = {
   child: {
     key: "child",
@@ -170,7 +196,8 @@ export const PROFILES = {
     maxTargetStreak: 2,
     phases: childPhases,
     gifEvents: childGif,
-    soundEvents: childSound
+    soundEvents: childSound,
+    decoyEvents: childDecoys
   },
   teen: {
     key: "teen",
@@ -181,7 +208,8 @@ export const PROFILES = {
     maxTargetStreak: 2,
     phases: teenPhases,
     gifEvents: teenGif,
-    soundEvents: teenSound
+    soundEvents: teenSound,
+    decoyEvents: teenDecoys
   },
   adult: {
     key: "adult",
@@ -193,7 +221,8 @@ export const PROFILES = {
     maxTargetStreak: 2,
     phases: adultPhases,
     gifEvents: adultGif,
-    soundEvents: adultSound
+    soundEvents: adultSound,
+    decoyEvents: adultDecoys
   }
 };
 
@@ -279,7 +308,9 @@ export function getPracticeProfile(profile) {
     durationMs: PRACTICE_DURATION_MS,
     phases,
     gifEvents: PRACTICE_GIF,
-    soundEvents: PRACTICE_SOUND
+    soundEvents: PRACTICE_SOUND,
+    // Pratikte hedef-benzeri simge yok (karar: pratik şimdilik değişmesin)
+    decoyEvents: []
   };
 }
 

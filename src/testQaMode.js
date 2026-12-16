@@ -62,11 +62,13 @@ function applySegments(profile, segments, labelSuffix, includeSound = true) {
   let offset = 0;
   const gifEvents = [];
   const soundEvents = [];
+  const decoyEvents = [];
   const phases = [];
 
   for (const seg of segments) {
     const len = seg.end - seg.start;
     gifEvents.push(...shiftEventsInRange(profile.gifEvents, seg.start, seg.end, offset));
+    decoyEvents.push(...shiftEventsInRange(profile.decoyEvents ?? [], seg.start, seg.end, offset));
     if (includeSound) {
       soundEvents.push(...shiftEventsInRange(profile.soundEvents, seg.start, seg.end, offset));
     }
@@ -88,6 +90,7 @@ function applySegments(profile, segments, labelSuffix, includeSound = true) {
     phases,
     gifEvents,
     soundEvents,
+    decoyEvents,
     label: `${profile.label} (QA — ${labelSuffix})`
   };
 }
@@ -117,6 +120,7 @@ export function applyDistractorOnlyQa(profile) {
     ],
     gifEvents,
     soundEvents: [],
+    decoyEvents: shiftEventsInRange(profile.decoyEvents ?? [], seg.start, seg.end, 0),
     label: `${profile.label} (QA — sessiz gif)`
   };
 }

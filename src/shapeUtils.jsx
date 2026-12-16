@@ -126,7 +126,33 @@ export function getShapeSvg(shape, color) {
       `<polygon points="${TRI_UP}" fill="${c}"/>` + `<circle cx="36" cy="40" r="7" fill="#EAB308"/>`
     ),
     triangle_tilt: svgWrap(`<polygon points="${rotatePts(TRI_UP, 14)}" fill="${c}"/>`),
-    triangle_bevel: svgWrap(`<polygon points="${TRI_BEVEL}" fill="${c}"/>`)
+    triangle_bevel: svgWrap(`<polygon points="${TRI_BEVEL}" fill="${c}"/>`),
+    // ── Yalnızca hedef-benzeri simgeler (üst/alt bölge, src/distractors/decoys) ──
+    // Merkez uyaran havuzuna (SHAPES / NEAR_MISS_SHAPES) EKLENMEZ: eklenirse sabit
+    // tohumlu şekil sırası değişir.
+    decoy_triangle_half: svgWrap(
+      `<polygon points="${TRI_UP}" fill="#FFFFFF" stroke="${c}" stroke-width="3"/>` +
+        `<polygon points="36,6 8,66 36,66" fill="${c}"/>`
+    ),
+    decoy_triangle_rounded: svgWrap(
+      `<polygon points="${scaleFromCentroid(TRI_UP, 0.86)}" fill="${c}" stroke="${c}" stroke-width="12" stroke-linejoin="round"/>`
+    ),
+    decoy_triangle_twin: svgWrap(
+      `<polygon points="20,22 2,58 38,58" fill="${c}"/><polygon points="52,22 34,58 70,58" fill="${c}"/>`
+    ),
+    decoy_triangle_underline: svgWrap(
+      `<polygon points="36,4 10,56 62,56" fill="${c}"/><rect x="8" y="62" width="56" height="7" rx="2" fill="${c}"/>`
+    ),
+    decoy_hourglass: svgWrap(
+      `<polygon points="36,36 10,4 62,4" fill="${c}"/><polygon points="36,36 10,68 62,68" fill="${c}"/>`
+    ),
+    decoy_triangle_inner: svgWrap(
+      `<polygon points="${TRI_UP}" fill="${c}"/><polygon points="36,34 24,58 48,58" fill="#FFFFFF"/>`
+    ),
+    decoy_triangle_shadow: svgWrap(
+      `<polygon points="40,10 12,70 68,70" fill="#94A3B8"/><polygon points="${TRI_UP}" fill="${c}"/>`
+    ),
+    decoy_arrow_up: svgWrap(`<polygon points="36,4 66,40 48,40 48,68 24,68 24,40 6,40" fill="${c}"/>`)
   };
   return map[shape] ?? map.circle;
 }

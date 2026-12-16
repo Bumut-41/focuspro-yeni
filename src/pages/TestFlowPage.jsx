@@ -15,6 +15,7 @@ import { useAttentionTest } from "../useAttentionTest.js";
 import { useTouchTest } from "../useTouchTest.js";
 import { DistractorGif } from "../components/DistractorGif.jsx";
 import { SideRain } from "../components/SideRain.jsx";
+import { DecoyLayer } from "../components/DecoyLayer.jsx";
 import { TestParticipantGuide } from "../components/TestParticipantGuide.jsx";
 import { TargetExamplePair } from "../components/TargetExamplePair.jsx";
 import { clearStoredInviteToken, getStoredInviteToken } from "../lib/inviteStorage.js";
@@ -345,7 +346,7 @@ export default function TestFlowPage() {
     [activeTestProfile.isPractice, pkey, onDone]
   );
 
-  const { target, scene, gifs, running, start, register } = useAttentionTest(activeTestProfile, {
+  const { target, scene, gifs, decoys, running, start, register } = useAttentionTest(activeTestProfile, {
       onFinished: handleTestFinished
     });
 
@@ -894,6 +895,7 @@ export default function TestFlowPage() {
           onPointerDown={handleStagePointerDown}
         >
           <SideRain active={gifs.length > 0} />
+          <DecoyLayer decoys={decoys} />
           {gifs.map((g) => (
             <DistractorGif
               key={g.id}
@@ -959,6 +961,7 @@ export default function TestFlowPage() {
           onPointerDown={handleStagePointerDown}
         >
           <SideRain active={gifs.length > 0} />
+          <DecoyLayer decoys={decoys} />
           {gifs.map((g) => (
             <DistractorGif
               key={g.id}
