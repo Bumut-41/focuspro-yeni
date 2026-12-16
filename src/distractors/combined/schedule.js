@@ -22,13 +22,29 @@ const MOVER_ROTATION = [
   "top",
   RAIN_GIF_KEYS[4]
 ];
-function moverOrder(n) {
+/** Her yağış GIF'i testte toplam 3 kez (silent/schedule.js RAIN_TOTAL_PER_KEY).
+ *  rainCounts sessiz bloktaki sayılarla başlar → kombine yalnızca eksiği tamamlar. */
+const RAIN_TOTAL_PER_KEY = 3;
+
+/** Hareketli aday sırası. Rotasyondaki yağış yerine o an en az çıkmış (kotası dolmamış)
+ *  yağış GIF'i gelir; eşitlikte sabit liste sırası → deterministik. */
+function moverOrder(n, rainCounts) {
   const turn = Math.floor(n / 4) % MOVER_ROTATION.length;
+  const rainQueue = RAIN_GIF_KEYS.filter((k) => (rainCounts[k] ?? 0) < RAIN_TOTAL_PER_KEY).sort(
+    (a, b) => (rainCounts[a] ?? 0) - (rainCounts[b] ?? 0) || RAIN_GIF_KEYS.indexOf(a) - RAIN_GIF_KEYS.indexOf(b)
+  );
+  // Eksik yağış GIF'i varken önce o (eşitlik), sonra normal rotasyon.
   const seen = new Set();
   const out = [];
+  if (rainQueue.length) {
+    out.push(rainQueue[0]);
+    seen.add(rainQueue[0]);
+    rainQueue.shift();
+  }
   for (let i = 0; i < MOVER_ROTATION.length; i++) {
-    const k = MOVER_ROTATION[(turn + i) % MOVER_ROTATION.length];
-    if (!seen.has(k)) {
+    let k = MOVER_ROTATION[(turn + i) % MOVER_ROTATION.length];
+    if (RAIN_GIF_KEYS.includes(k)) k = rainQueue.shift();
+    if (k && !seen.has(k)) {
       seen.add(k);
       out.push(k);
     }
@@ -74,7 +90,7 @@ function pickCombinedSound(events, tSound, durS, n, soundKeyRef, peerSilent) {
   return it;
 }
 
-function pickCombinedWave(events, tSilent, tSound, dur, durS, n, silentKeyRef, soundKeyRef, endMs) {
+function pickCombinedWave(events, tSilent, tSound, dur, durS, n, silentKeyRef, soundKeyRef, endMs, rainCounts) {
   if (tSilent >= endMs || dur < 400) return { silentIt: null, soundIt: null };
   if (tSound >= endMs || durS < 400) return { silentIt: null, soundIt: null };
 
@@ -85,10 +101,11 @@ function pickCombinedWave(events, tSilent, tSound, dur, durS, n, silentKeyRef, s
   const moverSlot = n % 4 === 0;
 
   if (moverSlot && !hasSilentActive(events, tSilent)) {
-    for (const key of moverOrder(n)) {
+    for (const key of moverOrder(n, rainCounts)) {
       const candidate = pickCombinedGif([key], { current: 0 }, tSilent, dur, n * 10, true, events, [soundIt]);
       if (candidate && !pairViolatesPlacement(candidate, soundIt)) {
         silentIt = candidate;
+        if (RAIN_GIF_KEYS.includes(key)) rainCounts[key] = (rainCounts[key] ?? 0) + 1;
         break;
       }
     }
@@ -119,10 +136,15 @@ function pickCombinedWave(events, tSilent, tSound, dur, durS, n, silentKeyRef, s
   return { silentIt, soundIt };
 }
 
-export function buildSoundGifWindow(startMs, endMs) {
+/**
+ * @param {Record<string, number>} priorRainCounts  sessiz blokta yerleşen yağış GIF sayıları
+ *   (eşitlik için; verilmezse kombine blok kendi başına 3'er hedefler).
+ */
+export function buildSoundGifWindow(startMs, endMs, priorRainCounts = {}) {
   const events = [];
   const silentKeyRef = { current: 0 };
   const soundKeyRef = { current: 0 };
+  const rainCounts = { ...priorRainCounts };
   let n = 0;
 
   while (startMs + n * GIF_ON_SCREEN_MS < endMs) {
@@ -140,7 +162,8 @@ export function buildSoundGifWindow(startMs, endMs) {
       n,
       silentKeyRef,
       soundKeyRef,
-      endMs
+      endMs,
+      rainCounts
     );
     if (soundIt) events.push({ at: tSound, duration: durS, items: [soundIt] });
     if (silentIt) events.push({ at: tSilent, duration: dur, items: [silentIt] });

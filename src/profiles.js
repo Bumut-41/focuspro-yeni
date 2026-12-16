@@ -20,6 +20,14 @@ import {
   applyDistractorSectionsOnlyQa
 } from "./testQaMode.js";
 import { buildDecoyEvents } from "./distractors/decoys/schedule.js";
+import { RAIN_GIF_KEYS } from "./constants.js";
+
+/** Sessiz blokta yerleşen yağış GIF sayıları — kombine blok eksiği tamamlasın (eşitlik). */
+function rainCountsOf(events) {
+  const c = {};
+  for (const ev of events) for (const it of ev.items) if (RAIN_GIF_KEYS.includes(it.key)) c[it.key] = (c[it.key] ?? 0) + 1;
+  return c;
+}
 
 const MIN = 60_000;
 const DISTRACTOR_RAMP_STEP_MS = 30_000;
@@ -122,9 +130,10 @@ const childPhases = [
   ...twoMinTempoBlock(11, "Çocuk — 11–13 dk (kapanış)", CHILD_TEMPO.medium, CHILD_TEMPO.fast, "orta", "hızlı")
 ];
 
+const childSilentGif = buildSilentGifWindow(3 * MIN, 6 * MIN);
 const childGif = mergeGifEvents([
-  buildSilentGifWindow(3 * MIN, 6 * MIN),
-  buildSoundGifWindow(8 * MIN, 11 * MIN)
+  childSilentGif,
+  buildSoundGifWindow(8 * MIN, 11 * MIN, rainCountsOf(childSilentGif))
 ]);
 
 const childSound = mergeSoundEvents([buildSoloSoundWindow(6 * MIN, 8 * MIN)]);
@@ -147,9 +156,10 @@ const adultPhases = [
   ...adultThreeMinBlock(12, "Yetişkin — 12–15 dk (kapanış)")
 ];
 
+const adultSilentGif = buildSilentGifWindow(3 * MIN, 6 * MIN);
 const adultGif = mergeGifEvents([
-  buildSilentGifWindow(3 * MIN, 6 * MIN),
-  buildSoundGifWindow(9 * MIN, 12 * MIN)
+  adultSilentGif,
+  buildSoundGifWindow(9 * MIN, 12 * MIN, rainCountsOf(adultSilentGif))
 ]);
 
 const adultSound = mergeSoundEvents([buildSoloSoundWindow(6 * MIN, 9 * MIN)]);
@@ -171,9 +181,10 @@ const teenPhases = [
   ...threeMinTempoBlock(12, "Ergen — 12–15 dk (kapanış)", TEEN_TEMPO)
 ];
 
+const teenSilentGif = buildSilentGifWindow(3 * MIN, 6 * MIN);
 const teenGif = mergeGifEvents([
-  buildSilentGifWindow(3 * MIN, 6 * MIN),
-  buildSoundGifWindow(9 * MIN, 12 * MIN)
+  teenSilentGif,
+  buildSoundGifWindow(9 * MIN, 12 * MIN, rainCountsOf(teenSilentGif))
 ]);
 
 const teenSound = mergeSoundEvents([buildSoloSoundWindow(6 * MIN, 9 * MIN)]);

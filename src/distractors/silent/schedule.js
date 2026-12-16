@@ -17,9 +17,18 @@ const STATIC_GIF_KEYS = DISTRACTOR_GIF_KEYS.filter((k) => !BASE_MOVER_KEYS.inclu
 
 /** Sessiz pencerede düşen top (yağış) daha sık; yatay hareketliler aynı kotada.
  *  Yağış GIF'leri (top gibi dikey düşen) her biri 3 kez. */
-const SILENT_MOVER_MAX = { top: 9, kosan: 4, kedi: 4, ...Object.fromEntries(RAIN_GIF_KEYS.map((k) => [k, 3])) };
-/** Dikey düşenlerin sırası: top ile yağış GIF'leri dönüşümlü. */
-const VERTICAL_ROTATION = RAIN_GIF_KEYS.flatMap((k) => ["top", k]);
+/** Yağış GIF'leri testte eşit: her biri toplam RAIN_TOTAL_PER_KEY kez (karar 16.12.2026).
+ *  Sessiz blok en fazla bu kadar yerleştirir; eksik kalanı kombine blok tamamlar
+ *  (profiles.js sessiz sayıları kombineye aktarır). */
+export const RAIN_TOTAL_PER_KEY = 3;
+/** İki bloğa yay: sessizde 2'şer, kalan 1'er kombinede. */
+export const RAIN_SILENT_MAX = 2;
+const SILENT_MOVER_MAX = {
+  top: 9,
+  kosan: 4,
+  kedi: 4,
+  ...Object.fromEntries(RAIN_GIF_KEYS.map((k) => [k, RAIN_SILENT_MAX]))
+};
 /** Diğer kenarda dikey GIF düşerken bu kenardan da yağdır (iki kenardan yağış) — her N slotta bir. */
 const DOUBLE_RAIN_SLOT_PERIOD = 3;
 const SILENT_MOVER_SLOT_PERIOD = 4;
@@ -91,14 +100,13 @@ function trySilentMover(slotIndex, at, duration, guard, events, active, moverCou
   return null;
 }
 
-/** Sıradaki dikey düşen GIF (top / yağış) — kotası dolmamış ilk aday. */
-function nextVerticalKeys(verticalTurn) {
-  const order = [];
-  for (let i = 0; i < VERTICAL_ROTATION.length; i++) {
-    const k = VERTICAL_ROTATION[(verticalTurn.current + i) % VERTICAL_ROTATION.length];
-    if (!order.includes(k)) order.push(k);
-  }
-  return order;
+/** Sıradaki dikey düşen GIF adayları: önce en az çıkmış yağış GIF'leri (eşitlik), sonra top.
+ *  Eşitlikte sabit liste sırası → deterministik. */
+function nextVerticalKeys(moverCounts) {
+  const rain = [...RAIN_GIF_KEYS].sort(
+    (a, b) => (moverCounts[a] ?? 0) - (moverCounts[b] ?? 0) || RAIN_GIF_KEYS.indexOf(a) - RAIN_GIF_KEYS.indexOf(b)
+  );
+  return [...rain, "top"];
 }
 
 function verticalTotal(moverCounts) {
@@ -116,7 +124,7 @@ function tryTopRainBesideStatics(at, duration, guard, events, active, moverCount
   const preferredArea = preferLeft ? "left" : "right";
   if (active.some((x) => x.area === preferredArea)) return null;
 
-  for (const key of nextVerticalKeys(verticalTurn)) {
+  for (const key of nextVerticalKeys(moverCounts)) {
     if ((moverCounts[key] ?? 0) >= silentMoverMax(key)) continue;
     const it = tryPickMoverKey(key, at, duration, guard, events, active, moverCounts);
     if (!it || it.area !== preferredArea) continue;
@@ -133,7 +141,7 @@ function trySecondVertical(slotIndex, at, duration, guard, events, active, mover
   if (slotIndex % DOUBLE_RAIN_SLOT_PERIOD !== 0) return null;
   const movers = active.filter(isMovingItem);
   if (!movers.length || !movers.every((m) => isVerticalKey(m.key))) return null;
-  for (const key of nextVerticalKeys(verticalTurn)) {
+  for (const key of nextVerticalKeys(moverCounts)) {
     if ((moverCounts[key] ?? 0) >= silentMoverMax(key)) continue;
     if (active.some((x) => x.key === key)) continue;
     const it = tryPickMoverKey(key, at, duration, guard, events, active, moverCounts);
