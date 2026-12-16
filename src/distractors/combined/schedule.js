@@ -2,13 +2,39 @@
  * Sessiz + sesli gif birlikte (kombine) — tamamen bağımsız modül.
  */
 
-import { DISTRACTOR_GIF_KEYS, DISTRACTOR_SOUND_GIF_KEYS } from "../../constants.js";
+import { DISTRACTOR_GIF_KEYS, DISTRACTOR_SOUND_GIF_KEYS, RAIN_GIF_KEYS } from "../../constants.js";
 import { activeItemsAt, pairViolatesPlacement } from "../../gifPlacementCore.js";
 import { COMBINED_SOUND_STAGGER_MS, GIF_ON_SCREEN_MS } from "../../distractorTiming.js";
 import { pickCombinedGif, pickCombinedStaticBesideMover } from "./pick.js";
 
-const MOVER_KEYS = ["top", "kosan", "kedi"];
-const STATIC_GIF_KEYS = DISTRACTOR_GIF_KEYS.filter((k) => !MOVER_KEYS.includes(k));
+const BASE_MOVER_KEYS = ["top", "kosan", "kedi"];
+const STATIC_GIF_KEYS = DISTRACTOR_GIF_KEYS.filter((k) => !BASE_MOVER_KEYS.includes(k));
+/** Hareketli slot sırası: top / yatay / yağış GIF'leri dönüşümlü (yağış = top gibi dikey düşen). */
+const MOVER_ROTATION = [
+  "top",
+  RAIN_GIF_KEYS[0],
+  "kosan",
+  RAIN_GIF_KEYS[1],
+  "top",
+  RAIN_GIF_KEYS[2],
+  "kedi",
+  RAIN_GIF_KEYS[3],
+  "top",
+  RAIN_GIF_KEYS[4]
+];
+function moverOrder(n) {
+  const turn = Math.floor(n / 4) % MOVER_ROTATION.length;
+  const seen = new Set();
+  const out = [];
+  for (let i = 0; i < MOVER_ROTATION.length; i++) {
+    const k = MOVER_ROTATION[(turn + i) % MOVER_ROTATION.length];
+    if (!seen.has(k)) {
+      seen.add(k);
+      out.push(k);
+    }
+  }
+  return out;
+}
 const SOUND_GIF_KEYS = DISTRACTOR_SOUND_GIF_KEYS;
 
 function gifDuration(endMs, at) {
@@ -59,7 +85,7 @@ function pickCombinedWave(events, tSilent, tSound, dur, durS, n, silentKeyRef, s
   const moverSlot = n % 4 === 0;
 
   if (moverSlot && !hasSilentActive(events, tSilent)) {
-    for (const key of MOVER_KEYS) {
+    for (const key of moverOrder(n)) {
       const candidate = pickCombinedGif([key], { current: 0 }, tSilent, dur, n * 10, true, events, [soundIt]);
       if (candidate && !pairViolatesPlacement(candidate, soundIt)) {
         silentIt = candidate;

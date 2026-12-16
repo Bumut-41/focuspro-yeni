@@ -11,14 +11,15 @@ import {
   isEdgeLane,
   isInTargetSafeExclusionBox,
   isTooCloseToActive,
-  isMovingKey
+  isMovingKey,
+  isVerticalKey
 } from "../../gifPlacementCore.js";
 
 function lanesForCombined(key, blocked, activeItems, eventIndex) {
   const sides = GIF_BEHAVIOR[key]?.sides ?? ["left", "right"];
   const movement = GIF_BEHAVIOR[key]?.movement ?? "static";
-  if (key === "top" && activeItems.some((x) => MOVING_HORIZONTAL_KEYS.has(x.key))) return [];
-  if (MOVING_HORIZONTAL_KEYS.has(key) && activeItems.some((x) => x.key === "top")) return [];
+  if (isVerticalKey(key) && activeItems.some((x) => MOVING_HORIZONTAL_KEYS.has(x.key))) return [];
+  if (MOVING_HORIZONTAL_KEYS.has(key) && activeItems.some((x) => isVerticalKey(x.key))) return [];
 
   let list = GIF_LANES.filter((l) => {
     if (!sides.includes(l.area)) return false;
@@ -27,7 +28,8 @@ function lanesForCombined(key, blocked, activeItems, eventIndex) {
     if (movement !== "static" && l.id.includes("mid-")) return false;
     if (movement === "horizontal" && l.top > 22 && l.top < 78) return false;
     if (movement === "horizontal" && l.area !== "left") return false;
-    if (key === "top" && l.top > 30) return false;
+    if (isVerticalKey(key) && l.top > 30) return false;
+    if (isVerticalKey(key) && activeItems.some((x) => isVerticalKey(x.key) && x.area === l.area)) return false;
     return true;
   });
 

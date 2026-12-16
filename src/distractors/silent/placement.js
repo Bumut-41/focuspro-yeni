@@ -11,14 +11,15 @@ import {
   isEdgeLane,
   isInTargetSafeExclusionBox,
   isTooCloseToActive,
-  isMovingKey
+  isMovingKey,
+  isVerticalKey
 } from "../../gifPlacementCore.js";
 
 function lanesForSilent(key, blocked, activeItems, eventIndex) {
   const sides = GIF_BEHAVIOR[key]?.sides ?? ["left", "right"];
   const movement = GIF_BEHAVIOR[key]?.movement ?? "static";
-  if (key === "top" && activeItems.some((x) => MOVING_HORIZONTAL_KEYS.has(x.key))) return [];
-  if (MOVING_HORIZONTAL_KEYS.has(key) && activeItems.some((x) => x.key === "top")) return [];
+  if (isVerticalKey(key) && activeItems.some((x) => MOVING_HORIZONTAL_KEYS.has(x.key))) return [];
+  if (MOVING_HORIZONTAL_KEYS.has(key) && activeItems.some((x) => isVerticalKey(x.key))) return [];
 
   let list = GIF_LANES.filter((l) => {
     if (!sides.includes(l.area)) return false;
@@ -27,8 +28,10 @@ function lanesForSilent(key, blocked, activeItems, eventIndex) {
     if (movement !== "static" && l.id.includes("mid-")) return false;
     if (movement === "horizontal" && l.top > 22 && l.top < 78) return false;
     if (movement === "horizontal" && l.area !== "left") return false;
-    if (key === "top") {
+    if (isVerticalKey(key)) {
       if (l.top > 30) return false;
+      // Diğer kenarda/aynı kenarda düşen başka dikey GIF varsa o kenar kapalı
+      if (activeItems.some((x) => isVerticalKey(x.key) && x.area === l.area)) return false;
       const staticLeft = activeItems.some(
         (x) => (GIF_BEHAVIOR[x.key]?.movement ?? "static") === "static" && x.area === "left"
       );

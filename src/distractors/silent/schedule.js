@@ -2,8 +2,8 @@
  * Sadece sessiz gif penceresi (3–6 dk) — tamamen bağımsız modül.
  */
 
-import { DISTRACTOR_GIF_KEYS } from "../../constants.js";
-import { activeItemsOverlapping, isMovingItem } from "../../gifPlacementCore.js";
+import { DISTRACTOR_GIF_KEYS, RAIN_GIF_KEYS } from "../../constants.js";
+import { activeItemsOverlapping, isMovingItem, isVerticalKey } from "../../gifPlacementCore.js";
 import {
   SILENT_GIF_ON_SCREEN_MS,
   SILENT_TRACK_INTERVAL_MS,
@@ -11,11 +11,17 @@ import {
 } from "../../distractorTiming.js";
 import { pickSilentGif, pickSilentStaticBesideMover } from "./pick.js";
 
-const MOVER_KEYS = ["top", "kosan", "kedi"];
-const STATIC_GIF_KEYS = DISTRACTOR_GIF_KEYS.filter((k) => !MOVER_KEYS.includes(k));
+const BASE_MOVER_KEYS = ["top", "kosan", "kedi"];
+const MOVER_KEYS = [...BASE_MOVER_KEYS, ...RAIN_GIF_KEYS];
+const STATIC_GIF_KEYS = DISTRACTOR_GIF_KEYS.filter((k) => !BASE_MOVER_KEYS.includes(k));
 
-/** Sessiz pencerede düşen top (yağış) daha sık; yatay hareketliler aynı kotada. */
-const SILENT_MOVER_MAX = { top: 9, kosan: 4, kedi: 4 };
+/** Sessiz pencerede düşen top (yağış) daha sık; yatay hareketliler aynı kotada.
+ *  Yağış GIF'leri (top gibi dikey düşen) her biri 3 kez. */
+const SILENT_MOVER_MAX = { top: 9, kosan: 4, kedi: 4, ...Object.fromEntries(RAIN_GIF_KEYS.map((k) => [k, 3])) };
+/** Dikey düşenlerin sırası: top ile yağış GIF'leri dönüşümlü. */
+const VERTICAL_ROTATION = RAIN_GIF_KEYS.flatMap((k) => ["top", k]);
+/** Diğer kenarda dikey GIF düşerken bu kenardan da yağdır (iki kenardan yağış) — her N slotta bir. */
+const DOUBLE_RAIN_SLOT_PERIOD = 3;
 const SILENT_MOVER_SLOT_PERIOD = 4;
 /** top’a daha sık sıra ver (L/R yağış katmanı). */
 const MOVER_TURN = ["top", "kosan", "top", "kedi", "top"];
@@ -44,7 +50,7 @@ function laneEventIndexForMover(key, moverCounts) {
   const n = moverCounts[key] ?? 0;
   if (key === "kosan") return n % 2 === 0 ? 0 : 8;
   if (key === "kedi") return n % 2 === 0 ? 8 : 0;
-  if (key === "top") return n % 2 === 0 ? 0 : 1;
+  if (isVerticalKey(key)) return n % 2 === 0 ? 0 : 1;
   return 0;
 }
 
@@ -85,27 +91,76 @@ function trySilentMover(slotIndex, at, duration, guard, events, active, moverCou
   return null;
 }
 
-function tryTopRainBesideStatics(at, duration, guard, events, active, moverCounts, lastMoverKey) {
+/** Sıradaki dikey düşen GIF (top / yağış) — kotası dolmamış ilk aday. */
+function nextVerticalKeys(verticalTurn) {
+  const order = [];
+  for (let i = 0; i < VERTICAL_ROTATION.length; i++) {
+    const k = VERTICAL_ROTATION[(verticalTurn.current + i) % VERTICAL_ROTATION.length];
+    if (!order.includes(k)) order.push(k);
+  }
+  return order;
+}
+
+function verticalTotal(moverCounts) {
+  return ["top", ...RAIN_GIF_KEYS].reduce((s, k) => s + (moverCounts[k] ?? 0), 0);
+}
+
+function tryTopRainBesideStatics(at, duration, guard, events, active, moverCounts, lastMoverKey, verticalTurn) {
   if (active.some(isMovingItem)) return null;
   const hasStaticGif = active.some((x) => !isMovingItem(x));
   if (!hasStaticGif) return null;
-  if ((moverCounts.top ?? 0) >= silentMoverMax("top")) return null;
 
   // Sol/sağ yağış dengesi: sıradaki taraf doluysa bu slot’ta yağdırma.
-  const n = moverCounts.top ?? 0;
+  const n = verticalTotal(moverCounts);
   const preferLeft = n % 2 === 0;
   const preferredArea = preferLeft ? "left" : "right";
   if (active.some((x) => x.area === preferredArea)) return null;
 
-  const it = tryPickMoverKey("top", at, duration, guard, events, active, moverCounts);
-  if (!it || it.area !== preferredArea) return null;
-  moverCounts.top = n + 1;
-  lastMoverKey.current = "top";
-  return it;
+  for (const key of nextVerticalKeys(verticalTurn)) {
+    if ((moverCounts[key] ?? 0) >= silentMoverMax(key)) continue;
+    const it = tryPickMoverKey(key, at, duration, guard, events, active, moverCounts);
+    if (!it || it.area !== preferredArea) continue;
+    moverCounts[key] = (moverCounts[key] ?? 0) + 1;
+    lastMoverKey.current = key;
+    verticalTurn.current += 1;
+    return it;
+  }
+  return null;
 }
 
-function pickSilentTrackItem(slotIndex, keyRef, at, duration, guard, events, active, moverCounts, lastMoverKey) {
+/** Bir kenarda dikey GIF düşerken öbür kenardan da yağdır (iki kenardan yağış). */
+function trySecondVertical(slotIndex, at, duration, guard, events, active, moverCounts, lastMoverKey, verticalTurn) {
+  if (slotIndex % DOUBLE_RAIN_SLOT_PERIOD !== 0) return null;
+  const movers = active.filter(isMovingItem);
+  if (!movers.length || !movers.every((m) => isVerticalKey(m.key))) return null;
+  for (const key of nextVerticalKeys(verticalTurn)) {
+    if ((moverCounts[key] ?? 0) >= silentMoverMax(key)) continue;
+    if (active.some((x) => x.key === key)) continue;
+    const it = tryPickMoverKey(key, at, duration, guard, events, active, moverCounts);
+    if (!it) continue;
+    moverCounts[key] = (moverCounts[key] ?? 0) + 1;
+    lastMoverKey.current = key;
+    verticalTurn.current += 1;
+    return it;
+  }
+  return null;
+}
+
+function pickSilentTrackItem(
+  slotIndex,
+  keyRef,
+  at,
+  duration,
+  guard,
+  events,
+  active,
+  moverCounts,
+  lastMoverKey,
+  verticalTurn
+) {
   if (active.some(isMovingItem)) {
+    const second = trySecondVertical(slotIndex, at, duration, guard, events, active, moverCounts, lastMoverKey, verticalTurn);
+    if (second) return second;
     return (
       pickSilentStaticBesideMover(STATIC_GIF_KEYS, keyRef, at, duration, guard, events, active) ??
       pickSilentGif(STATIC_GIF_KEYS, keyRef, at, duration, guard, events, active)
@@ -113,7 +168,7 @@ function pickSilentTrackItem(slotIndex, keyRef, at, duration, guard, events, act
   }
 
   // Ekranda başka gif varken sol/sağ yağış katmanı (top) öncelikli
-  const rain = tryTopRainBesideStatics(at, duration, guard, events, active, moverCounts, lastMoverKey);
+  const rain = tryTopRainBesideStatics(at, duration, guard, events, active, moverCounts, lastMoverKey, verticalTurn);
   if (rain) return rain;
 
   const mover = trySilentMover(slotIndex, at, duration, guard, events, active, moverCounts, lastMoverKey);
@@ -126,6 +181,7 @@ export function buildSilentGifWindow(startMs, endMs) {
   const events = [];
   const moverCounts = Object.fromEntries(MOVER_KEYS.map((k) => [k, 0]));
   const lastMoverKey = { current: null };
+  const verticalTurn = { current: 0 };
   const tracks = [
     { t: startMs, keyRef: { current: 0 } },
     { t: startMs + SILENT_TRACK_STAGGER_MS, keyRef: { current: 4 } }
@@ -150,7 +206,8 @@ export function buildSilentGifWindow(startMs, endMs) {
         events,
         active,
         moverCounts,
-        lastMoverKey
+        lastMoverKey,
+        verticalTurn
       );
       if (it) events.push({ at, duration, items: [it] });
     }

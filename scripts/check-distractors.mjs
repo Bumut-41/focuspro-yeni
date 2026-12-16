@@ -34,7 +34,7 @@ const SOUND_KEYS = [
   "testere"
 ];
 
-/** Kenar yağışı GIF'leri (src/components/SideRain.jsx → RAIN_GIFS). */
+/** Yağış GIF'leri (constants.js → RAIN_GIF_KEYS; top gibi dikey düşer, sessiz). */
 const RAIN_GIF_KEYS = ["yildiz", "baloncuk", "kalp", "begeni", "para"];
 
 const REQUIRED = [

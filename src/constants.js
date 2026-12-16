@@ -99,8 +99,20 @@ export const GIF_FILES = {
     gif: "/distractors/televizyon.gif",
     sound: "/distractors/televizyon.mp3",
     size: 240
-  }
+  },
+  // Yağış GIF'leri — top gibi kenardan yukarıdan aşağı düşer; sessiz (ses dosyası yok).
+  yagis_yildiz: { name: "Yağış – Yıldız", gif: "/distractors/yagis/yildiz.gif", sound: null, size: 235 },
+  yagis_kalp: { name: "Yağış – Kalp", gif: "/distractors/yagis/kalp.gif", sound: null, size: 235 },
+  yagis_para: { name: "Yağış – Para", gif: "/distractors/yagis/para.gif", sound: null, size: 235 },
+  yagis_baloncuk: { name: "Yağış – Baloncuk", gif: "/distractors/yagis/baloncuk.gif", sound: null, size: 235 },
+  yagis_begeni: { name: "Yağış – Beğeni", gif: "/distractors/yagis/begeni.gif", sound: null, size: 235 }
 };
+
+/**
+ * Yağış GIF'leri: top ile aynı mantık (dikey düşen, sessiz). DISTRACTOR_GIF_KEYS'e EKLENMEZ —
+ * o liste sesli gif havuzu olarak da kullanılıyor; yağışın sesi yok.
+ */
+export const RAIN_GIF_KEYS = ["yagis_yildiz", "yagis_kalp", "yagis_para", "yagis_baloncuk", "yagis_begeni"];
 
 export const INDEPENDENT_SOUNDS = {
   alarm: "/distractors/alarm.mp3",

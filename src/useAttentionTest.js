@@ -8,7 +8,7 @@ import {
   NON_TARGET_COLORS,
   OTHER_SHAPES
 } from "./constants.js";
-import { isMovingItem, pairViolatesPlacement } from "./gifPlacement.js";
+import { isMovingItem, isVerticalKey, pairViolatesPlacement } from "./gifPlacementCore.js";
 import { pickSeeded, resetSeed, seededRandom } from "./random.js";
 import { activeDecoysAt } from "./distractors/decoys/schedule.js";
 
@@ -154,10 +154,17 @@ export function useAttentionTest(profile, { onFinished } = {}) {
     if (nS > 1 || nZ > 2) return false;
     if (nS > 0 && soundGifIds.current.length > 0) return false;
 
-    const screenHasMover = gifMetaOnScreen.current.some((ex) => isMovingItem(ex));
+    const screenMovers = gifMetaOnScreen.current.filter((ex) => isMovingItem(ex));
     const incomingMovers = items.filter((it) => isMovingItem({ key: it.gifKey, movement: it.movement }));
     if (incomingMovers.length > 1) return false;
-    if (screenHasMover && incomingMovers.length > 0) return false;
+    if (screenMovers.length && incomingMovers.length) {
+      // İstisna: iki dikey düşen GIF (top / yağış) farklı kenarlarda aynı anda olabilir.
+      const inc = incomingMovers[0];
+      const okDouble =
+        isVerticalKey(inc.gifKey) &&
+        screenMovers.every((m) => isVerticalKey(m.key) && m.area !== inc.area);
+      if (!okDouble) return false;
+    }
 
     for (const it of items) {
       if (it.laneId && gifLanesOnScreen.current.has(it.laneId)) return false;

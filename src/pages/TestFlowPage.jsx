@@ -14,7 +14,6 @@ import { ShapeView } from "../shapeUtils.jsx";
 import { useAttentionTest } from "../useAttentionTest.js";
 import { useTouchTest } from "../useTouchTest.js";
 import { DistractorGif } from "../components/DistractorGif.jsx";
-import { SideRain } from "../components/SideRain.jsx";
 import { DecoyLayer } from "../components/DecoyLayer.jsx";
 import { TestParticipantGuide } from "../components/TestParticipantGuide.jsx";
 import { TargetExamplePair } from "../components/TargetExamplePair.jsx";
@@ -894,7 +893,6 @@ export default function TestFlowPage() {
           role="presentation"
           onPointerDown={handleStagePointerDown}
         >
-          <SideRain active={gifs.length > 0} />
           <DecoyLayer decoys={decoys} />
           {gifs.map((g) => (
             <DistractorGif
@@ -960,7 +958,6 @@ export default function TestFlowPage() {
           role="presentation"
           onPointerDown={handleStagePointerDown}
         >
-          <SideRain active={gifs.length > 0} />
           <DecoyLayer decoys={decoys} />
           {gifs.map((g) => (
             <DistractorGif

@@ -64,7 +64,12 @@ function scanSilentRules(events, startMs, endMs, stepMs = 100) {
         issues.push({ type: "kural", msg: "aynı gif anahtarı", label: fmt(t) });
       }
       const movers = active.filter(isMovingItem);
-      if (movers.length > 1) {
+      // İzin: iki dikey düşen GIF (top / yağış) farklı kenarlarda aynı anda.
+      const twoVerticalOpposite =
+        movers.length === 2 &&
+        movers.every((m) => m.movement === "vertical") &&
+        movers[0].area !== movers[1].area;
+      if (movers.length > 1 && !twoVerticalOpposite) {
         issues.push({
           type: "kural",
           msg: `>${1} hareketli gif (${movers.map((x) => x.key).join("+")})`,

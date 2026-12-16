@@ -15,11 +15,28 @@ export const GIF_LANES = [
 ];
 
 export const MOVING_HORIZONTAL_KEYS = new Set(["kedi", "kosan"]);
-export const MOVING_VERTICAL_KEYS = new Set(["top"]);
+/** Dikey düşen GIF'ler: top + yağış GIF'leri (hepsi aynı kurallara tabi). */
+export const MOVING_VERTICAL_KEYS = new Set([
+  "top",
+  "yagis_yildiz",
+  "yagis_kalp",
+  "yagis_para",
+  "yagis_baloncuk",
+  "yagis_begeni"
+]);
+
+export function isVerticalKey(key) {
+  return MOVING_VERTICAL_KEYS.has(key);
+}
 export const HORIZONTAL_PATH_BAND = 40;
 
 export const GIF_BEHAVIOR = {
   top: { movement: "vertical", sides: ["left", "right"] },
+  yagis_yildiz: { movement: "vertical", sides: ["left", "right"] },
+  yagis_kalp: { movement: "vertical", sides: ["left", "right"] },
+  yagis_para: { movement: "vertical", sides: ["left", "right"] },
+  yagis_baloncuk: { movement: "vertical", sides: ["left", "right"] },
+  yagis_begeni: { movement: "vertical", sides: ["left", "right"] },
   kosan: { movement: "horizontal", sides: ["left", "right"] },
   kedi: { movement: "horizontal", sides: ["left", "right"] },
   araba: { movement: "static", sides: ["left", "right"] },
@@ -73,10 +90,12 @@ export function activeItemsOverlapping(events, at, duration) {
 export function pairViolatesPlacement(a, b) {
   if (a.key === b.key) return "aynı-gif";
   if (a.laneId && a.laneId === b.laneId) return "aynı-lane";
+  // İki dikey düşen GIF farklı kenarlarda aynı anda olabilir (karar 16.12.2026: iki kenardan da yağabilir).
+  if (isVerticalKey(a.key) && isVerticalKey(b.key)) return a.area === b.area ? "iki-dikey-aynı-kenar" : null;
   if (isMovingItem(a) && isMovingItem(b)) return "iki-hareketli";
   if (
-    (a.key === "top" && MOVING_HORIZONTAL_KEYS.has(b.key)) ||
-    (b.key === "top" && MOVING_HORIZONTAL_KEYS.has(a.key))
+    (isVerticalKey(a.key) && MOVING_HORIZONTAL_KEYS.has(b.key)) ||
+    (isVerticalKey(b.key) && MOVING_HORIZONTAL_KEYS.has(a.key))
   ) {
     return "top-yatay";
   }
@@ -103,10 +122,10 @@ export function pairViolatesPlacement(a, b) {
     if (v) return v;
   }
 
-  if (a.key === "top" && GIF_BEHAVIOR[b.key]?.movement === "static" && b.area === a.area) {
+  if (isVerticalKey(a.key) && GIF_BEHAVIOR[b.key]?.movement === "static" && b.area === a.area) {
     return "sabit-top-kolonu";
   }
-  if (b.key === "top" && GIF_BEHAVIOR[a.key]?.movement === "static" && a.area === b.area) {
+  if (isVerticalKey(b.key) && GIF_BEHAVIOR[a.key]?.movement === "static" && a.area === b.area) {
     return "sabit-top-kolonu";
   }
 
@@ -133,7 +152,7 @@ export function isTooCloseToActive(lane, activeItems) {
     if (MOVING_HORIZONTAL_KEYS.has(it.key) && Math.abs(lane.top - it.top) < HORIZONTAL_PATH_BAND) {
       return true;
     }
-    if (it.key === "top" && lane.area === it.area) return true;
+    if (isVerticalKey(it.key) && lane.area === it.area) return true;
     const mover = isMovingKey(it.key);
     const MIN_DX = mover ? 22 : 30;
     const MIN_DY = mover ? HORIZONTAL_PATH_BAND : 28;
@@ -155,7 +174,7 @@ export function blockedLaneIds(activeItems) {
         );
       }
     }
-    if (it.key === "top") {
+    if (isVerticalKey(it.key)) {
       laneIdsWhere((l) => l.area === it.area).forEach((id) => blocked.add(id));
     }
   }
@@ -181,7 +200,7 @@ export function filterOppositeToMovers(key, lanes, activeItems) {
         }
         if (Number.isFinite(m.top) && Math.abs(lane.top - m.top) < HORIZONTAL_PATH_BAND) return false;
       }
-      if (m.key === "top" && lane.area === m.area) return false;
+      if (isVerticalKey(m.key) && lane.area === m.area) return false;
     }
     return true;
   });
