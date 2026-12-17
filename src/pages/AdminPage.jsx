@@ -10,6 +10,7 @@ import { V6PilotComparisonPanel } from "../components/V6PilotComparisonPanel.jsx
 import {
   downloadParticipantReportFromSession,
   downloadParticipantReportV5FromSession,
+  downloadParticipantReportV6FromSession,
   downloadPressReportFromSession,
   sessionToParticipantReportArgs
 } from "../lib/adminSessionPdf.js";
@@ -337,6 +338,22 @@ export default function AdminPage() {
       const { sess, tl } = await loadSessionBundle(sessionRow.id);
       await downloadParticipantReportV5FromSession(sess, tl, locale);
       setMsg(`${sess.participant_name || "Oturum"}: V5 deneysel PDF indirildi (resmi skor V4).`);
+    } catch (e) {
+      setMsg(e.message || t("admin.testPdfFailed"));
+    } finally {
+      setPdfBusy(null);
+    }
+  }
+
+  /** V6 deneysel PDF — Storage/e-posta güncellenmez; yalnızca indirilir. */
+  async function downloadV6TestReport(sessionRow) {
+    const busyId = `${sessionRow.id}-test-v6`;
+    setPdfBusy(busyId);
+    setMsg("");
+    try {
+      const { sess, tl } = await loadSessionBundle(sessionRow.id);
+      await downloadParticipantReportV6FromSession(sess, tl, locale);
+      setMsg(`${sess.participant_name || "Oturum"}: V6 deneysel PDF indirildi (resmi skor V4).`);
     } catch (e) {
       setMsg(e.message || t("admin.testPdfFailed"));
     } finally {
@@ -1548,6 +1565,15 @@ export default function AdminPage() {
                     onClick={() => downloadV5TestReport(s)}
                   >
                     {pdfBusy === `${s.id}-test-v5` ? "…" : "V5 PDF"}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={Boolean(pdfBusy?.startsWith(`${s.id}-test`))}
+                    title="V6 deneysel (yaş + tempo geç eşiği) — danışana gönderme; resmi skor V4"
+                    onClick={() => downloadV6TestReport(s)}
+                  >
+                    {pdfBusy === `${s.id}-test-v6` ? "…" : "V6 PDF"}
                   </Button>
                   <Button
                     variant="secondary"
