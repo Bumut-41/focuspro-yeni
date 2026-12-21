@@ -393,7 +393,7 @@ export const en = {
       examplePressCaption: "Upward solid blue triangle",
       exampleDontCaption: "Downward solid blue triangle",
       rules: [
-        "Press the space (SPACE) key once only when you see an upward-pointing, fully filled blue triangle.",
+        "Press the space (SPACE) key once only each time you see an upward-pointing, fully filled blue triangle in the exact center of the screen.",
         "Do not press for a downward (inverted) blue triangle. Even if it is blue, it is not the target.",
         "Do not press for hollow, dashed, dotted, tilted, beveled, rotated, or other-colored shapes either.",
         "Keep your attention on the center of the screen.",
@@ -409,7 +409,7 @@ export const en = {
     },
     participantGuideTouch: {
       rules: [
-        "Tap the screen once only when you see an upward-pointing, fully filled blue triangle.",
+        "Tap the screen once only each time you see an upward-pointing, fully filled blue triangle in the exact center of the screen.",
         "Do not tap a downward (inverted) blue triangle. Even if it is blue, it is not the target.",
         "Do not tap hollow, dashed, dotted, tilted, beveled, rotated, or other-colored shapes either.",
         "Keep your attention on the center of the screen.",

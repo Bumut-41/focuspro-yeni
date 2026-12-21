@@ -394,7 +394,7 @@ export const tr = {
       examplePressCaption: "Yukarı bakan dolu mavi üçgen",
       exampleDontCaption: "Aşağı bakan dolu mavi üçgen",
       rules: [
-        "Yalnızca yukarı bakan, içi tamamen dolu mavi üçgeni gördüğünüzde boşluk (SPACE) tuşuna bir kez basın.",
+        "Yalnızca yukarı bakan, içi tamamen dolu mavi üçgeni ekranın tam ortasında her gördüğünüzde boşluk (SPACE) tuşuna bir kez basın.",
         "Aşağı bakan (ters) mavi üçgene basmayın. Mavi olsa bile bu şekil hedef değildir.",
         "İçi boş, kesik çizgili, noktalı, eğik, köşesi kesik, farklı yöne dönmüş veya başka renkli şekillerde de basmayın.",
         "Dikkatinizi ekranın ortasına verin.",
@@ -410,7 +410,7 @@ export const tr = {
     },
     participantGuideTouch: {
       rules: [
-        "Yalnızca yukarı bakan, içi tamamen dolu mavi üçgeni gördüğünüzde ekrana bir kez dokunun.",
+        "Yalnızca yukarı bakan, içi tamamen dolu mavi üçgeni ekranın tam ortasında her gördüğünüzde ekrana bir kez dokunun.",
         "Aşağı bakan (ters) mavi üçgene dokunmayın. Mavi olsa bile bu şekil hedef değildir.",
         "İçi boş, kesik çizgili, noktalı, eğik, köşesi kesik, farklı yöne dönmüş veya başka renkli şekillerde de dokunmayın.",
         "Dikkatinizi ekranın ortasına verin.",

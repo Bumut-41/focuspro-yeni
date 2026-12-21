@@ -394,7 +394,7 @@ export const it = {
       examplePressCaption: "Triangolo blu pieno rivolto in alto",
       exampleDontCaption: "Triangolo blu pieno rivolto in basso",
       rules: [
-        "Premi la barra spaziatrice (SPAZIO) una sola volta solo quando vedi un triangolo blu pieno, completamente pieno e rivolto verso l'alto.",
+        "Premi la barra spaziatrice (SPAZIO) una sola volta ogni volta che vedi, esattamente al centro dello schermo, un triangolo blu completamente pieno e rivolto verso l'alto.",
         "Non premere per un triangolo blu rivolto in basso (invertito). Anche se è blu, non è il target.",
         "Non premere neanche per forme vuote, tratteggiate, punteggiate, inclinate, smussate, ruotate o di altro colore.",
         "Tieni l'attenzione al centro dello schermo.",
@@ -410,7 +410,7 @@ export const it = {
     },
     participantGuideTouch: {
       rules: [
-        "Tocca lo schermo una sola volta solo quando vedi un triangolo blu pieno, completamente pieno e rivolto verso l'alto.",
+        "Tocca lo schermo una sola volta ogni volta che vedi, esattamente al centro dello schermo, un triangolo blu completamente pieno e rivolto verso l'alto.",
         "Non toccare un triangolo blu rivolto in basso (invertito). Anche se è blu, non è il target.",
         "Non toccare neanche forme vuote, tratteggiate, punteggiate, inclinate, smussate, ruotate o di altro colore.",
         "Tieni l'attenzione al centro dello schermo.",
