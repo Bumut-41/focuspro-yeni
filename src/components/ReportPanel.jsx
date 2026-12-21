@@ -30,7 +30,7 @@ export function ReportPanel({
   const profileDisplay = profileLabel(profile.key ?? profile.profileKey, locale) || profile.label;
   const metricOpts = { pressTimeline, age: participant.age, locale };
 
-  const metrics = logs.length ? computeReportMetrics(logs, profile.lateResponseMs, metricOpts) : null;
+  const metrics = logs.length ? computeReportMetrics(logs, profile.lateResponseMs, metricOpts, participant?.age ?? null, profile) : null;
   const scores = metrics ? getScores(metrics) : null;
   const validity =
     metrics && logs.length

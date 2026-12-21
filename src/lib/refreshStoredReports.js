@@ -18,11 +18,13 @@ export async function refreshOneStoredReport(sessionId, { locale = "tr", saveAdm
   const profile = getProfileForSession(detail);
   const age = detail.participant_age ?? null;
   const metrics = {
-    ...computeReportMetrics(detail.logs, profile.lateResponseMs, {
-      pressTimeline: timeline ?? [],
-      age: Number(age) || null,
-      locale
-    }),
+    ...computeReportMetrics(
+      detail.logs,
+      profile.lateResponseMs,
+      { pressTimeline: timeline ?? [], age: Number(age) || null, locale },
+      Number(age) || null,
+      profile
+    ),
     lateResponseMs: profile.lateResponseMs,
     // Senaryo etiketi korunur (silinirse V6 oturum yeniden hesaplamada V5 tempo ile açılır)
     scenarioVersion: profile.scenarioVersion,

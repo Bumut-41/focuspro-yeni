@@ -11,6 +11,7 @@ import {
   downloadParticipantReportFromSession,
   downloadParticipantReportV5FromSession,
   downloadParticipantReportV6FromSession,
+  downloadParticipantReportVersionFromSession,
   downloadPressReportFromSession,
   sessionToParticipantReportArgs
 } from "../lib/adminSessionPdf.js";
@@ -337,7 +338,7 @@ export default function AdminPage() {
     try {
       const { sess, tl } = await loadSessionBundle(sessionRow.id);
       await downloadParticipantReportV5FromSession(sess, tl, locale);
-      setMsg(`${sess.participant_name || "Oturum"}: V5 deneysel PDF indirildi (resmi skor V4).`);
+      setMsg(`${sess.participant_name || "Oturum"}: V5 deneysel PDF indirildi (asıl rapor: V6 tempolu testlerde V6, eski testlerde V4).`);
     } catch (e) {
       setMsg(e.message || t("admin.testPdfFailed"));
     } finally {
@@ -353,7 +354,23 @@ export default function AdminPage() {
     try {
       const { sess, tl } = await loadSessionBundle(sessionRow.id);
       await downloadParticipantReportV6FromSession(sess, tl, locale);
-      setMsg(`${sess.participant_name || "Oturum"}: V6 deneysel PDF indirildi (resmi skor V4).`);
+      setMsg(`${sess.participant_name || "Oturum"}: V6 PDF indirildi (asıl rapor: V6 tempolu testlerde V6, eski testlerde V4).`);
+    } catch (e) {
+      setMsg(e.message || t("admin.testPdfFailed"));
+    } finally {
+      setPdfBusy(null);
+    }
+  }
+
+  /** V4 PDF — karşılaştırma (V6 tempolu testlerde asıl rapor V6'dır). Storage/e-posta güncellenmez. */
+  async function downloadV4TestReport(sessionRow) {
+    const busyId = `${sessionRow.id}-test-v4`;
+    setPdfBusy(busyId);
+    setMsg("");
+    try {
+      const { sess, tl } = await loadSessionBundle(sessionRow.id);
+      await downloadParticipantReportVersionFromSession(sess, tl, locale, "v4");
+      setMsg(`${sess.participant_name || "Oturum"}: V4 PDF indirildi (karşılaştırma).`);
     } catch (e) {
       setMsg(e.message || t("admin.testPdfFailed"));
     } finally {
@@ -1561,7 +1578,16 @@ export default function AdminPage() {
                     variant="secondary"
                     size="sm"
                     disabled={Boolean(pdfBusy?.startsWith(`${s.id}-test`))}
-                    title="V5 deneysel — danışana gönderme; resmi skor V4"
+                    title="V4 — karşılaştırma (V6 tempolu testlerde asıl rapor V6)"
+                    onClick={() => downloadV4TestReport(s)}
+                  >
+                    {pdfBusy === `${s.id}-test-v4` ? "…" : "V4 PDF"}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={Boolean(pdfBusy?.startsWith(`${s.id}-test`))}
+                    title="V5 deneysel — danışana gönderme; asıl rapor V6 / eski testlerde V4"
                     onClick={() => downloadV5TestReport(s)}
                   >
                     {pdfBusy === `${s.id}-test-v5` ? "…" : "V5 PDF"}
@@ -1570,7 +1596,7 @@ export default function AdminPage() {
                     variant="secondary"
                     size="sm"
                     disabled={Boolean(pdfBusy?.startsWith(`${s.id}-test`))}
-                    title="V6 deneysel (yaş + tempo geç eşiği) — danışana gönderme; resmi skor V4"
+                    title="V6 puanlama (yaş + tempo geç eşiği) — V6 tempolu testlerde asıl rapor budur"
                     onClick={() => downloadV6TestReport(s)}
                   >
                     {pdfBusy === `${s.id}-test-v6` ? "…" : "V6 PDF"}
@@ -1631,7 +1657,7 @@ export default function AdminPage() {
             setPdfBusy(`${detail.id}-detail-test-v5`);
             try {
               await downloadParticipantReportV5FromSession(detail, timeline ?? [], locale);
-              setMsg(`${detail.participant_name || "Oturum"}: V5 deneysel PDF indirildi (resmi skor V4).`);
+              setMsg(`${detail.participant_name || "Oturum"}: V5 deneysel PDF indirildi (asıl rapor: V6 tempolu testlerde V6, eski testlerde V4).`);
             } catch (e) {
               setMsg(e.message || t("admin.testPdfFailed"));
             } finally {

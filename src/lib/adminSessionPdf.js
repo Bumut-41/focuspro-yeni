@@ -42,7 +42,16 @@ export async function downloadParticipantReportV5FromSession(session, pressTimel
   });
 }
 
-/** Admin — V6 deneysel PDF (V5 + yaş/tempo geç eşiği). Storage/e-posta güncellenmez. */
+/** Admin — belirli puanlama sürümüyle PDF (karşılaştırma). Storage/e-posta güncellenmez. */
+export async function downloadParticipantReportVersionFromSession(session, pressTimeline = [], locale = "tr", version = "v4") {
+  await downloadPdf({
+    ...sessionToParticipantReportArgs(session, pressTimeline),
+    locale,
+    scoringVersion: version
+  });
+}
+
+/** Admin — V6 PDF (V5 + yaş/tempo geç eşiği). Storage/e-posta güncellenmez. */
 export async function downloadParticipantReportV6FromSession(session, pressTimeline = [], locale = "tr") {
   await downloadPdf({
     ...sessionToParticipantReportArgs(session, pressTimeline),

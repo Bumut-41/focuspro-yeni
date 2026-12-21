@@ -104,7 +104,7 @@ export function AdminPressTimeline({
                 variant="secondary"
                 size="sm"
                 disabled={pdfBusy || !logsOk}
-                title="V5 deneysel — danışana gönderme; resmi skor V4"
+                title="V5 deneysel — danışana gönderme; asıl rapor V6 / eski testlerde V4"
                 onClick={onDownloadV5TestPdf}
               >
                 {pdfBusy ? "PDF…" : "V5 PDF"}

@@ -1,3 +1,4 @@
+import { reportScoringVersionForProfile } from "./scoringVersion.js";
 import { getStrings } from "./i18n/index.js";
 import {
   fillTemplate,
@@ -92,8 +93,20 @@ export function timelineForBucket(pressTimeline, bucket) {
 
 /** Katılımcı raporu — tek kaynak (UI, PDF, DB). */
 /** Kullanıcıya sunulan metrikler — aktif rapor sürümü (V4). V1–V3 motorları saklı kalır. */
-export function computeReportMetrics(logs, lateMs, metricOptions = null, age = null) {
+/**
+ * Asıl rapor metrikleri — sürümü testin temposu belirler (scoringVersion.js).
+ * V6 tempolu test → V6; daha eski → V4. `profile` verilmezse V4 (geriye uyum).
+ */
+export function computeReportDetailedMetrics(logs, lateMs, metricOptions = null, age = null, profile = null) {
+  if (profile && reportScoringVersionForProfile(profile) === "v6") {
+    return computeDetailedMetricsV6(logs, lateMs, metricOptions, age, profile);
+  }
   return computeDetailedMetricsV4(logs, lateMs, metricOptions, age);
+}
+
+export function computeReportMetrics(logs, lateMs, metricOptions = null, age = null, profile = null) {
+  const m = computeReportDetailedMetrics(logs, lateMs, metricOptions, age, profile);
+  return { ...m, scoringVersion: profile ? reportScoringVersionForProfile(profile) : "v4" };
 }
 
 /**
@@ -310,7 +323,7 @@ export function getReportPhaseChartScores(logs, profile, age = null, pressTimeli
       const list = logsForBucket(logs, bucket);
       if (!list.length) return null;
       const tl = timelineForBucket(pressTimeline, bucket);
-      const m = computeDetailedMetricsV4(list, profile.lateResponseMs, { pressTimeline: tl, age, locale }, age);
+      const m = computeReportDetailedMetrics(list, profile.lateResponseMs, { pressTimeline: tl, age, locale }, age, profile);
       const sc = getScores(m);
       return {
         label: bucket.label,
@@ -379,7 +392,7 @@ export function computeSustainabilityIndex(logs, profile, age = null, pressTimel
     const list = logsForBucket(logs, bucket);
     if (!list.length) return null;
     const tl = timelineForBucket(pressTimeline, bucket);
-    const m = computeDetailedMetricsV4(list, late, { pressTimeline: tl, age, locale }, age);
+    const m = computeReportDetailedMetrics(list, late, { pressTimeline: tl, age, locale }, age, profile);
     // overall null olabilir (T yok); A ağırlıklı vekil kullan
     if (m.overallScore != null && !Number.isNaN(Number(m.overallScore))) return m.overallScore;
     const sc = getScores(m);
@@ -515,7 +528,7 @@ export function scoresForPhaseBucket(logs, profile, bucket, age = null, pressTim
   if (!list.length) return null;
   const late = profile.lateResponseMs;
   const tl = timelineForBucket(pressTimeline, bucket);
-  return getScores(computeDetailedMetricsV4(list, late, { pressTimeline: tl, age, locale }, age));
+  return getScores(computeReportDetailedMetrics(list, late, { pressTimeline: tl, age, locale }, age, profile));
 }
 
 export function getBehaviorRates(behaviors) {
@@ -558,7 +571,7 @@ export function getReportPhaseBehaviorTable(logs, profile, age = null, pressTime
     const behaviors = countTrialBehaviors(list, late);
     const rates = getBehaviorRates(behaviors);
     const tl = timelineForBucket(pressTimeline, bucket);
-    const m = computeDetailedMetricsV4(list, late, { pressTimeline: tl, age, locale }, age);
+    const m = computeReportDetailedMetrics(list, late, { pressTimeline: tl, age, locale }, age, profile);
     const sc = getScores(m);
     return {
       label: bucket.label,
@@ -692,7 +705,7 @@ export function getSectionSummaries(logs, profile, age = null, pressTimeline = [
       };
     }
     const tl = timelineForBucket(pressTimeline, bucket);
-    const m = computeDetailedMetricsV4(list, late, { pressTimeline: tl, age, locale }, age);
+    const m = computeReportDetailedMetrics(list, late, { pressTimeline: tl, age, locale }, age, profile);
     const sc = getScores(m);
     const behaviors = countTrialBehaviors(list, late);
     const rates = getBehaviorRates(behaviors);
@@ -728,7 +741,7 @@ export function getChartPhaseScores(logs, profile) {
     if (!slice.length) {
       return { label, attention: null, timing: null, impulsivity: null, hyperactivity: null };
     }
-    const m = computeDetailedMetricsV4(slice, profile.lateResponseMs, null, null);
+    const m = computeReportDetailedMetrics(slice, profile.lateResponseMs, null, null, profile);
     const sc = getScores(m);
     return {
       label,
@@ -756,7 +769,7 @@ function sustainabilityCell(logs, profile, age, pressTimeline, key, locale = "tr
     const list = logsForBucket(logs, bucket);
     if (!list.length) return null;
     const tl = timelineForBucket(pressTimeline, bucket);
-    return getScores(computeDetailedMetricsV4(list, late, { pressTimeline: tl, age, locale }, age))[key];
+    return getScores(computeReportDetailedMetrics(list, late, { pressTimeline: tl, age, locale }, age, profile))[key];
   };
   const first = buckets.slice(0, 2).map(idxOf).filter((v) => v != null);
   const last = buckets.slice(-2).map(idxOf).filter((v) => v != null);
@@ -794,7 +807,7 @@ export function getDistractorSummaryMatrix(logs, profile, age = null, pressTimel
   });
   const loadSc = loadLogs.length
     ? getScores(
-        computeDetailedMetricsV4(
+        computeReportDetailedMetrics(
           loadLogs,
           profile.lateResponseMs,
           {
@@ -802,7 +815,8 @@ export function getDistractorSummaryMatrix(logs, profile, age = null, pressTimel
             age,
             locale
           },
-          age
+          age,
+          profile
         )
       )
     : null;

@@ -1,5 +1,6 @@
 import {
   computeDetailedMetricsV4,
+  computeReportDetailedMetrics,
   computeSustainabilityIndex,
   formatDurationSeconds,
   getScores,
@@ -231,7 +232,7 @@ export function computeTestValidity(logs, metrics, profile, pressTimeline = [], 
     const list = logsForBucket(logs, bucket);
     if (!list.length) return null;
     const tl = (pressTimeline ?? []).filter((p) => p.section && bucket.phaseNames?.includes(p.section));
-    return getScores(computeDetailedMetricsV4(list, late, { pressTimeline: tl, age, locale }, age))[key];
+    return getScores(computeReportDetailedMetrics(list, late, { pressTimeline: tl, age, locale }, age, profile))[key];
   };
 
   const firstA = buckets.slice(0, 2).map((b) => scoreOfBucket(b, "attention")).filter((v) => v != null);

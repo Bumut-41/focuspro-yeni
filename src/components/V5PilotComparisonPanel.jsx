@@ -60,7 +60,7 @@ export function V5PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
         pressTimeline: timeline ?? [],
         locale: "tr"
       });
-      setMsg(`${row.name}: V5 deneysel PDF indirildi (resmi skor V4).`);
+      setMsg(`${row.name}: V5 deneysel PDF indirildi (asıl rapor: V6 tempolu testlerde V6, eski testlerde V4).`);
     } catch (e) {
       setMsg(e?.message || "V5 PDF indirme başarısız");
     } finally {

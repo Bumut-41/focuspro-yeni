@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { getProfileForSession } from "../profiles.js";
+import { getProfileForSession, scenarioDisplayName } from "../profiles.js";
 import { computeV4V5V6, V6_LATE_MS } from "../metricsV6.js";
 import { downloadV6ExperimentalReport } from "../lib/downloadPilotReports.js";
 import { downloadTableCsv } from "../lib/csvDownload.js";
@@ -78,7 +78,7 @@ export function V6PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
             createdAt: detail.created_at || s.created_at,
             age,
             band: r.v6.v6Band,
-            tempo: String(profile.scenarioVersion ?? "v5").toUpperCase(),
+            tempo: scenarioDisplayName(profile.scenarioVersion),
             trials: detail.logs.length,
             v4: pack(r.v4),
             v5: pack(r.v5),
@@ -99,8 +99,8 @@ export function V6PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
 
   const summary = useMemo(() => {
     const groups = {
-      "V6.1": ok.filter((r) => r.tempo === "V6.1"),
       V6: ok.filter((r) => r.tempo === "V6"),
+      "V6 (ilk, 16–21 Ara)": ok.filter((r) => r.tempo === "V6 (ilk, 16–21 Ara)"),
       V5: ok.filter((r) => r.tempo === "V5")
     };
     return Object.entries(groups)
@@ -164,7 +164,7 @@ export function V6PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
         pressTimeline: timeline ?? [],
         locale: "tr"
       });
-      setMsg(`${row.name}: V6 deneysel PDF indirildi (resmi skor V4).`);
+      setMsg(`${row.name}: V6 deneysel PDF indirildi (asıl rapor: V6 tempolu testlerde V6, eski testlerde V4).`);
     } catch (e) {
       setMsg(e?.message || "V6 PDF indirme başarısız");
     } finally {
@@ -175,8 +175,8 @@ export function V6PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
   return (
     <Card>
       <CardHeader
-        title="V6 karşılaştırma (deneysel — canlı skor değil)"
-        description="Kullanıcıya giden rapor V4'tür. V6 = V5 hesabı + yaş ve tempoya göre geç yanıt eşikleri. Klinik norm / tanı eşiği yok."
+        title="V4 · V5 · V6 karşılaştırma"
+        description="Asıl rapor: V6 tempolu testlerde V6, daha eski testlerde V4. V6 = V5 hesabı + yaş ve tempoya göre geç yanıt eşikleri. Klinik norm / tanı eşiği henüz yok."
         action={
           <Stack gap={8} wrap>
             <label style={{ fontSize: "0.8125rem", display: "flex", alignItems: "center", gap: 6 }}>

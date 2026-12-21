@@ -115,6 +115,16 @@ const CHILD_10_12_TEMPO_V61 = {
  *  v5 → PROFILES_V5 · v6 → PROFILES_V6 (16–21.12.2026 testleri) · v6.1 → PROFILES_V61 */
 export const ACTIVE_SCENARIO_VERSION = "v6.1";
 
+/**
+ * Kullanıcıya gösterilen tempo adı (21.12.2026 kararı: aktif tempoya "V6" denir).
+ * Dahili etiketler ayrı kalır: v6.1 = aktif V6 · v6 = 16–21.12 ilk V6 (kısa görünme).
+ */
+export function scenarioDisplayName(scenarioVersion) {
+  if (scenarioVersion === "v6.1") return "V6";
+  if (scenarioVersion === "v6") return "V6 (ilk, 16–21 Ara)";
+  return "V5";
+}
+
 /** V6 ailesi (v6, v6.1): V6 puanlama eşikleri ve V6 paneli bunları kapsar. */
 export function isV6Family(scenarioVersion) {
   return typeof scenarioVersion === "string" && scenarioVersion.startsWith("v6");

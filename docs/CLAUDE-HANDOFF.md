@@ -446,3 +446,16 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 | 18+ | 400/300/250 | 1800/1300/950 |
 - `PROFILES_V61`, `ACTIVE_SCENARIO_VERSION = "v6.1"`. `PROFILES_V6` 16–21.12 testleri için SİLİNMEZ.
 - `isV6Family()` — V6 puanlama eşikleri ve V6 paneli v6 + v6.1'i kapsar.
+
+---
+
+## Asıl rapor V6 + tempo adı "V6" (21.12.2026)
+- **Tempo adı:** kullanıcıya gösterilen ad **"V6"** (`scenarioDisplayName`). Dahili etiketler değişmedi:
+  `v6.1` = aktif V6 tempo · `v6` = 16–21.12 ilk V6 (kısa görünme, "V6 (ilk)") · etiketsiz = V5.
+- **Asıl rapor:** `ACTIVE_REPORT_SCORING_VERSION = "v6"`. Sürümü TESTİN TEMPOSU belirler:
+  `reportScoringVersionForProfile(profile)` → V6 tempolu test (v6/v6.1) = **V6**, daha eski = **V4**.
+  Eski danışan raporları "Test raporu" düğmesiyle yeniden üretilse bile V4 kalır.
+- Kayıtlı skor (`metrics`), PDF puan kutuları, radar, faz tabloları, klinik yorumlar, e-posta/Storage PDF'i
+  hep aynı sürümü kullanır: `computeReportDetailedMetrics(..., profile)`. `metrics.scoringVersion` yazılır.
+- Yönetici → Testler satırı: Test raporu (asıl) · V4 PDF · V5 PDF · V6 PDF (karşılaştırma indirmeleri).
+- `algorithmAudit` bilinçli olarak V4'te kaldı (denetim aracı).

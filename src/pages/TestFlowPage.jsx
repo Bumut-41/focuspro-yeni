@@ -186,11 +186,17 @@ export default function TestFlowPage() {
         ]);
       try {
         const metrics = {
-          ...computeReportMetrics(snapshot, profile.lateResponseMs, {
-            pressTimeline: timeline ?? [],
-            age: Number(age) || null,
-            locale
-          }),
+          ...computeReportMetrics(
+            snapshot,
+            profile.lateResponseMs,
+            {
+              pressTimeline: timeline ?? [],
+              age: Number(age) || null,
+              locale
+            },
+            Number(age) || null,
+            profile
+          ),
           lateResponseMs: profile.lateResponseMs,
           // Hangi tempo senaryosu ile alındı (rapor yeniden hesaplama / V6 puanlama bunu okur)
           scenarioVersion: profile.scenarioVersion ?? "v6.1",

@@ -113,11 +113,13 @@ async function main() {
         const profile = getProfileForSession(s);
         const age = s.participant_age ?? null;
         const metrics = {
-          ...computeReportMetrics(s.logs, profile.lateResponseMs, {
-            pressTimeline: timeline,
-            age: Number(age) || null,
-            locale: "tr"
-          }),
+          ...computeReportMetrics(
+            s.logs,
+            profile.lateResponseMs,
+            { pressTimeline: timeline, age: Number(age) || null, locale: "tr" },
+            Number(age) || null,
+            profile
+          ),
           lateResponseMs: profile.lateResponseMs,
           // Senaryo etiketi korunur (silinirse V6 oturum yeniden hesaplamada V5 tempo ile açılır)
           scenarioVersion: profile.scenarioVersion,

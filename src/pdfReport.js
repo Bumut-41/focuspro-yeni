@@ -36,7 +36,7 @@ import { normLevelTextFromZ } from "./reportNorms.js";
 import { getPdfMake } from "./lib/pdfMakeLoader.js";
 import { buildReportChartImages } from "./reportCharts.js";
 import { buildPdfLogoBackground, getPdfLogoDataUrl } from "./lib/pdfLogoWatermark.js";
-import { ACTIVE_REPORT_SCORING_VERSION } from "./scoringVersion.js";
+import { ACTIVE_REPORT_SCORING_VERSION, reportScoringVersionForProfile } from "./scoringVersion.js";
 
 const HEADER = "#4c1d95";
 const HEADER_LIGHT = "#ede9fe";
@@ -80,15 +80,26 @@ function chartSectionBlock(title, imageSrc, pageBreakBefore = false, subtitle = 
   };
 }
 
-function coverHeader(locale = "tr", scoringVersion = ACTIVE_REPORT_SCORING_VERSION) {
+function coverHeader(locale = "tr", scoringVersion = ACTIVE_REPORT_SCORING_VERSION, mainVersion = null) {
   const pdf = getReportPdfStrings(locale);
   let subtitle = pdf.coverSubtitle;
+  // Oturumun asıl rapor sürümü → alt başlıkta deneysel/arşiv etiketi yok
+  if (mainVersion && scoringVersion === mainVersion) {
+    return coverHeaderBlock(subtitle);
+  }
+  if (mainVersion && scoringVersion === "v4") {
+    return coverHeaderBlock(`${pdf.coverSubtitle} — V4 (karşılaştırma / dahili)`);
+  }
   if (scoringVersion === "v2") subtitle = `${pdf.coverSubtitle} — V2 (dahili / arşiv)`;
   else if (scoringVersion === "v3") subtitle = `${pdf.coverSubtitle} — V3 (dahili / arşiv)`;
   else if (scoringVersion === "v4") subtitle = pdf.coverSubtitle;
   else if (scoringVersion === "v5") subtitle = `${pdf.coverSubtitle} — V5 DENEYSEL (dahili / klinik değil)`;
   else if (scoringVersion === "v6") subtitle = `${pdf.coverSubtitle} — V6 DENEYSEL (dahili / klinik değil)`;
   else if (scoringVersion === "v1") subtitle = `${pdf.coverSubtitle} — V1 (dahili / arşiv)`;
+  return coverHeaderBlock(subtitle);
+}
+
+function coverHeaderBlock(subtitle) {
   return {
     margin: [-36, -36, 16, 20],
     table: {
@@ -558,6 +569,8 @@ export function buildDocDefinition({
   const isV3 = scoringVersion === "v3";
   const isV4 = scoringVersion === "v4";
   const isV6 = scoringVersion === "v6";
+  // V6 tempolu testte V6 = asıl rapor (deneysel uyarısı yok)
+  const isMainV6 = isV6 && reportScoringVersionForProfile(profile) === "v6";
   // V6 = V5 hesabı + yaş/tempo geç eşiği → rapor akışında V5 dalını kullanır
   const isV5 = scoringVersion === "v5" || isV6;
   const isPilot = isV2 || isV3 || isV4 || isV5;
@@ -725,7 +738,7 @@ export function buildDocDefinition({
       ]
     }),
     content: [
-      coverHeader(locale, scoringVersion),
+      coverHeader(locale, scoringVersion, reportScoringVersionForProfile(profile)),
       ...(isV2
         ? [
             {
@@ -771,11 +784,13 @@ export function buildDocDefinition({
       ...(isV5
         ? [
             {
-              text: isV6
-                ? `Bu rapor V6 DENEYSELDİR. Ana endeksler V6 ile hesaplanmıştır (V5 hesabı + yaş ve tempoya göre geç yanıt eşiği: ${Object.values(metrics.tempoLateMs || {}).join(" / ")} ms). Test temposu: ${String(profile.scenarioVersion ?? "").startsWith("v6") ? String(profile.scenarioVersion).toUpperCase() : "V6 öncesi (V5) — eşikler bu tempo için tasarlanmadı"}. Klinik karar, danışan e-postası veya resmi arşiv için kullanılmaz — resmi skor V4’tür.`
-                : "Bu rapor V5 DENEYSEL pilottur. Ana endeksler V5 ile hesaplanmıştır (tempo geç eşiği, A/H alt bileşenler). Klinik karar, danışan e-postası veya resmi arşiv için kullanılmaz — resmi skor V4’tür. Faz tabloları kısmen profil geç eşiğini kullanabilir.",
+              text: isMainV6
+                ? `Puanlama: V6 — zamanlama (T) puanında geç yanıt sınırı yaşa ve tempoya göre uygulanır (${Object.values(metrics.tempoLateMs || {}).join(" / ")} ms; yavaş / orta / hızlı).`
+                : isV6
+                ? `Bu rapor V6 DENEYSELDİR. Ana endeksler V6 ile hesaplanmıştır (V5 hesabı + yaş ve tempoya göre geç yanıt eşiği: ${Object.values(metrics.tempoLateMs || {}).join(" / ")} ms). Test temposu: ${String(profile.scenarioVersion ?? "").startsWith("v6") ? "V6" : "V6 öncesi (V5) — eşikler bu tempo için tasarlanmadı"}. Klinik karar, danışan e-postası veya resmi arşiv için kullanılmaz — bu test V6 öncesi tempoyla alındığı için asıl raporu V4’tür.`
+                : "Bu rapor V5 DENEYSEL pilottur. Ana endeksler V5 ile hesaplanmıştır (tempo geç eşiği, A/H alt bileşenler). Klinik karar, danışan e-postası veya resmi arşiv için kullanılmaz — asıl rapor V6 (V6 tempolu testler) / V4 (eski testler). Faz tabloları asıl rapor sürümüyle hesaplanır.",
               fontSize: 8,
-              color: "#b45309",
+              color: isMainV6 ? "#475569" : "#b45309",
               margin: [0, 0, 0, 10]
             },
             ...(metrics.timingUnavailable
@@ -1414,10 +1429,10 @@ export async function createPdfBlob(args) {
       ),
     args.logoDataUrl ?? getPdfLogoDataUrl()
   ]);
-  // Kayıtlı / e-posta — her zaman aktif rapor sürümü (V4); legacy istenmez
+  // Kayıtlı / e-posta — oturumun asıl rapor sürümü (V6 tempolu test → V6, eski → V4)
   const doc = buildDocDefinition({
     ...args,
-    scoringVersion: ACTIVE_REPORT_SCORING_VERSION,
+    scoringVersion: reportScoringVersionForProfile(args.profile),
     reportCharts,
     logoDataUrl
   });
@@ -1451,10 +1466,11 @@ export async function downloadPdf(args) {
   // Varsayılan V4. Açık scoringVersion (v1–v5) yalnızca admin / araştırma indirmesi içindir.
   // createPdfBlob (e-posta/Storage) hâlâ zorla ACTIVE (V4) kullanır.
   const requested = args.scoringVersion;
-  const version = RESEARCH_SCORING_VERSIONS.has(requested) ? requested : ACTIVE_REPORT_SCORING_VERSION;
+  const mainVersion = reportScoringVersionForProfile(args.profile);
+  const version = RESEARCH_SCORING_VERSIONS.has(requested) ? requested : mainVersion;
   const doc = buildDocDefinition({ ...args, scoringVersion: version, reportCharts, logoDataUrl });
   const safeName = (args.participant?.name || "report").replace(/\s+/g, "_");
-  const tag = version === "v4" || version === ACTIVE_REPORT_SCORING_VERSION ? "rapor" : `rapor_${version}`;
+  const tag = version === mainVersion ? "rapor" : `rapor_${version}`;
   const filename = `FocusProLab_${safeName}_${tag}_${Date.now()}.pdf`;
   return new Promise((resolve, reject) => {
     try {

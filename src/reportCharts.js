@@ -12,6 +12,7 @@ import {
 import {
   getReportPhaseChartScores,
   computeDetailedMetricsV4,
+  computeReportDetailedMetrics,
   getScores
 } from "./reportHelpers.js";
 import { getReportPdfStrings } from "./i18n/reportPdfStrings.js";
@@ -483,8 +484,8 @@ export async function buildReportChartImages(logs, profile, age = null, pressTim
   const profileKey = profile.key ?? "adult";
   const phaseRows = getReportPhaseChartScores(logs, profile, age, pressTimeline, locale);
   const phaseSeries = phaseRows;
-  // Radar A/T/I/H = PDF skor kutuları ile aynı V4 motoru
-  const metrics = computeDetailedMetricsV4(logs, profile.lateResponseMs, { pressTimeline, age, locale }, age);
+  // Radar A/T/I/H = PDF skor kutuları ile aynı motor (V6 tempolu test → V6, eski → V4)
+  const metrics = computeReportDetailedMetrics(logs, profile.lateResponseMs, { pressTimeline, age, locale }, age, profile);
   const scores = getScores(metrics);
   const radarScores = {
     ...scores,
