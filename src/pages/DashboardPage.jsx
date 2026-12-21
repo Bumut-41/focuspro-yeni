@@ -19,6 +19,7 @@ import { isStaleChunkError, reloadStaleChunk } from "../lib/reloadStaleChunk.js"
 import { RecordFilters } from "../components/RecordFilters.jsx";
 import { PsychologistInvitesPanel } from "../components/PsychologistInvitesPanel.jsx";
 import { SpecialistClientsPanel } from "../components/SpecialistClientsPanel.jsx";
+import { IndividualPanel } from "../components/user-panel/IndividualPanel.jsx";
 import { MyPurchasesPanel } from "../components/MyPurchasesPanel.jsx";
 import {
   Alert,
@@ -234,6 +235,11 @@ export default function DashboardPage() {
     [sessions, testQuery, testProfile, testFrom, testTo]
   );
   const visibleSessions = filteredSessions.slice(0, 100);
+
+  // TEST SÜRÜMÜ (kullanici-paneli kolu): bireysel kullanıcıya yeni panel
+  if (profile?.role === "individual") {
+    return <IndividualPanel hasInviteTest={hasInviteTest} />;
+  }
 
   return (
     <Page wide>

@@ -2304,3 +2304,151 @@ html.test-touch-lock body {
     background-position: 50% 50%;
   }
 }
+
+/* ── Kullanıcı paneli (TEST SÜRÜMÜ) — IndividualPanel.jsx ── */
+.fp-userpanel-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 16px;
+  border-bottom: 1px solid var(--fp-border, #e2e8f0);
+  overflow-x: auto;
+}
+.fp-userpanel-tab {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--fp-text-secondary, #64748b);
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fp-userpanel-tab.is-active {
+  color: var(--fp-primary, #0f766e);
+  border-bottom-color: var(--fp-primary, #0f766e);
+}
+.fp-userpanel-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.fp-userpanel-tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.fp-userpanel-tasks li {
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--fp-border, #e2e8f0);
+  border-radius: 10px;
+  background: var(--fp-surface, #fff);
+}
+.fp-userpanel-task-kind {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fp-primary, #0f766e);
+}
+.fp-userpanel-task-min {
+  font-size: 0.8125rem;
+  color: var(--fp-text-secondary, #64748b);
+}
+.fp-userpanel-progress {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+.fp-userpanel-progress-step {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  background: var(--fp-surface-2, #f1f5f9);
+  color: var(--fp-text-secondary, #64748b);
+}
+.fp-userpanel-progress-step.is-done {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+.fp-userpanel-progress-step.is-now {
+  background: var(--fp-primary, #0f766e);
+  color: #fff;
+}
+.fp-userpanel-progress-step.is-retest {
+  outline: 2px dashed #f59e0b;
+  outline-offset: -2px;
+}
+.fp-userpanel-note {
+  font-size: 0.8125rem;
+  color: var(--fp-text-secondary, #64748b);
+  margin: 6px 0 0;
+}
+.fp-userpanel-week.is-now {
+  border: 2px solid var(--fp-primary, #0f766e);
+}
+.fp-userpanel-week-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+.fp-userpanel-week-grid h4 {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+}
+.fp-userpanel-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+@media (max-width: 640px) {
+  .fp-userpanel-week-grid {
+    grid-template-columns: 1fr;
+  }
+  .fp-userpanel-tasks li {
+    grid-template-columns: 1fr auto;
+  }
+  .fp-userpanel-task-kind {
+    grid-column: 1 / -1;
+  }
+  .fp-userpanel-progress {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+.fp-userpanel-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--fp-surface, #fff);
+  border: 1px solid var(--fp-border, #e2e8f0);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.fp-userpanel-stat-label {
+  font-size: 0.8125rem;
+  color: var(--fp-text-secondary, #64748b);
+}
+.fp-userpanel-stat-value {
+  font-size: 1.5rem;
+  color: var(--fp-text, #0f172a);
+}
+.fp-userpanel-stat-sub {
+  font-size: 0.8125rem;
+  color: var(--fp-text-secondary, #64748b);
+}
+.fp-userpanel-select {
+  width: auto;
+  min-width: 180px;
+}
