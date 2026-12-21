@@ -432,3 +432,17 @@ Kalın: danışan önerisi 220/830 ve 180/770'in 60 Hz kare uyumlu karşılığ�
 - V6 yaş bandı danışmanın sınırı (6–9); V3/V4 `ageBandKey` 7–9 kullanır — bilinçli fark.
 - Yönetici → Testler: **V6PilotComparisonPanel** (V4·V5·V6 yan yana, test temposu sütunu, CSV, V6 PDF).
 - PDF: `downloadPdf({ scoringVersion: "v6" })` (`downloadV6ExperimentalReport`). E-posta/Storage hâlâ V4.
+
+---
+
+## V6.1 — aktif tempo (21.12.2026)
+Karar (Barış): V6'da şekiller çok kısa görünüyordu → **yalnızca görünme süresi** uzadı; SOA (gelme sıklığı) V6 ile aynı.
+Her grup kendi V6 öncesi görünme süresine döndü:
+| Grup | Görünme (y/o/h) | SOA (V6 ile aynı) |
+|---|---|---|
+| 6–9 | 550/450/350 | 2200/1800/1400 (V5 çocuk ile birebir aynı) |
+| 10–12 | 550/450/350 | 2000/1600/1250 |
+| 13–17 | 483/333/267 | 1900/1400/1050 |
+| 18+ | 400/300/250 | 1800/1300/950 |
+- `PROFILES_V61`, `ACTIVE_SCENARIO_VERSION = "v6.1"`. `PROFILES_V6` 16–21.12 testleri için SİLİNMEZ.
+- `isV6Family()` — V6 puanlama eşikleri ve V6 paneli v6 + v6.1'i kapsar.

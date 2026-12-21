@@ -43,7 +43,9 @@ export function V6PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
 
   const candidates = useMemo(() => {
     const list = Array.isArray(sessions) ? sessions : [];
-    const filtered = onlyV6Tempo ? list.filter((s) => s.metrics?.scenarioVersion === "v6") : list;
+    const filtered = onlyV6Tempo
+      ? list.filter((s) => String(s.metrics?.scenarioVersion ?? "").startsWith("v6"))
+      : list;
     return filtered.slice(0, Math.max(1, Number(limit) || 20));
   }, [sessions, limit, onlyV6Tempo]);
 
@@ -76,7 +78,7 @@ export function V6PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
             createdAt: detail.created_at || s.created_at,
             age,
             band: r.v6.v6Band,
-            tempo: profile.scenarioVersion === "v6" ? "V6" : "V5",
+            tempo: String(profile.scenarioVersion ?? "v5").toUpperCase(),
             trials: detail.logs.length,
             v4: pack(r.v4),
             v5: pack(r.v5),
@@ -96,7 +98,11 @@ export function V6PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
   const ok = rows.filter((r) => !r.error);
 
   const summary = useMemo(() => {
-    const groups = { V6: ok.filter((r) => r.tempo === "V6"), V5: ok.filter((r) => r.tempo === "V5") };
+    const groups = {
+      "V6.1": ok.filter((r) => r.tempo === "V6.1"),
+      V6: ok.filter((r) => r.tempo === "V6"),
+      V5: ok.filter((r) => r.tempo === "V5")
+    };
     return Object.entries(groups)
       .filter(([, list]) => list.length)
       .map(([tempo, list]) => ({
@@ -301,7 +307,7 @@ export function V6PilotComparisonPanel({ sessions = [], dateLocale = "tr-TR" }) 
                     <td align="center">
                       {r.age ?? "—"} <span style={{ color: "var(--fp-text-muted)" }}>({BAND_LABEL[r.band]})</span>
                     </td>
-                    <td align="center" style={{ fontWeight: 600, color: r.tempo === "V6" ? "#15803d" : "#b45309" }}>
+                    <td align="center" style={{ fontWeight: 600, color: r.tempo.startsWith("V6") ? "#15803d" : "#b45309" }}>
                       {r.tempo}
                     </td>
                     {["A", "T", "I", "H", "G"].map((k) => (

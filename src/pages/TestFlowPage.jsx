@@ -193,7 +193,7 @@ export default function TestFlowPage() {
           }),
           lateResponseMs: profile.lateResponseMs,
           // Hangi tempo senaryosu ile alındı (rapor yeniden hesaplama / V6 puanlama bunu okur)
-          scenarioVersion: profile.scenarioVersion ?? "v6",
+          scenarioVersion: profile.scenarioVersion ?? "v6.1",
           profileVariant: profile.variantKey ?? pkey
         };
         const participantSnap = { name, age, birthDate: birth, gender };

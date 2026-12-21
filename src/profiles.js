@@ -83,8 +83,42 @@ const CHILD_10_12_TEMPO_V6 = {
   fast: { soa: 1250, display: 250 }
 };
 
-/** Aktif test senaryosu (tempo) sürümü. Oturum metrics.scenarioVersion'a yazılır. */
-export const ACTIVE_SCENARIO_VERSION = "v6";
+/*
+ * ── V6.1 (aktif, 21.12.2026) ─────────────────────────────────────────────────
+ * Karar (Barış): V6'da şekiller çok kısa görünüyordu → YALNIZCA görünme süresi uzadı,
+ * uyaranlar arası süre (SOA) V6 ile AYNI. Her grup kendi V6 öncesi (V5) görünme süresine
+ * döndü (ergen kare uyumlu 483/333/267). Boş ekran = SOA − görünme.
+ * Kare (60 Hz) uyumu: 50'nin katları ve 483/333/267 tam kareye denk gelir.
+ */
+const ADULT_TEMPO_V61 = {
+  slow: { soa: 1800, display: 400 },
+  medium: { soa: 1300, display: 300 },
+  fast: { soa: 950, display: 250 }
+};
+const TEEN_TEMPO_V61 = {
+  slow: { soa: 1900, display: 483 },
+  medium: { soa: 1400, display: 333 },
+  fast: { soa: 1050, display: 267 }
+};
+const CHILD_6_9_TEMPO_V61 = {
+  slow: { soa: 2200, display: 550 },
+  medium: { soa: 1800, display: 450 },
+  fast: { soa: 1400, display: 350 }
+};
+const CHILD_10_12_TEMPO_V61 = {
+  slow: { soa: 2000, display: 550 },
+  medium: { soa: 1600, display: 450 },
+  fast: { soa: 1250, display: 350 }
+};
+
+/** Aktif test senaryosu (tempo) sürümü. Oturum metrics.scenarioVersion'a yazılır.
+ *  v5 → PROFILES_V5 · v6 → PROFILES_V6 (16–21.12.2026 testleri) · v6.1 → PROFILES_V61 */
+export const ACTIVE_SCENARIO_VERSION = "v6.1";
+
+/** V6 ailesi (v6, v6.1): V6 puanlama eşikleri ve V6 paneli bunları kapsar. */
+export function isV6Family(scenarioVersion) {
+  return typeof scenarioVersion === "string" && scenarioVersion.startsWith("v6");
+}
 
 function phase(endMin, name, stimulus) {
   return {
@@ -316,6 +350,22 @@ export const PROFILES_V6 = {
   }
 };
 
+/** V6.1 — aktif. V6 ile aynı yapı ve SOA; görünme süresi uzun (yukarıdaki tablolar). */
+export const PROFILES_V61 = {
+  child_6_9: {
+    ...PROFILES_V6.child_6_9,
+    phases: childPhasesFor(CHILD_6_9_TEMPO_V61),
+    scenarioVersion: "v6.1"
+  },
+  child_10_12: {
+    ...PROFILES_V6.child_10_12,
+    phases: childPhasesFor(CHILD_10_12_TEMPO_V61),
+    scenarioVersion: "v6.1"
+  },
+  teen: { ...PROFILES_V6.teen, phases: teenPhasesFor(TEEN_TEMPO_V61), scenarioVersion: "v6.1" },
+  adult: { ...PROFILES_V6.adult, phases: adultPhasesFor(ADULT_TEMPO_V61), scenarioVersion: "v6.1" }
+};
+
 /** Çocuk bandı (V6): 6–9 → child_6_9, 10–12 (ve yaş bilinmiyorsa) → child_10_12. */
 export function childBandFromAge(age) {
   const n = Number(age);
@@ -325,13 +375,13 @@ export function childBandFromAge(age) {
 
 /** Kategori anahtarları (child / teen / adult) — aktif senaryo, çocuk varsayılan bandı 10–12. */
 export const PROFILES = {
-  child: PROFILES_V6.child_10_12,
-  teen: PROFILES_V6.teen,
-  adult: PROFILES_V6.adult
+  child: PROFILES_V61.child_10_12,
+  teen: PROFILES_V61.teen,
+  adult: PROFILES_V61.adult
 };
 
 /** Kontrol betikleri için tüm aktif varyantlar. */
-export const ACTIVE_PROFILE_VARIANTS = PROFILES_V6;
+export const ACTIVE_PROFILE_VARIANTS = PROFILES_V61;
 
 export function ageFromBirthDate(isoDate) {
   if (!isoDate) return null;
@@ -354,15 +404,16 @@ export function profileKeyFromAge(age) {
 
 /**
  * @param {string} key  child | teen | adult
- * @param {{ age?: number|null, scenario?: "v5"|"v6" }} [opts]
- *   scenario verilmezse AKTİF (v6). Çocukta bant yaşa göre seçilir.
+ * @param {{ age?: number|null, scenario?: "v5"|"v6"|"v6.1" }} [opts]
+ *   scenario verilmezse AKTİF (v6.1). Çocukta bant yaşa göre seçilir.
  */
 export function getProfile(key, opts = {}) {
   const scenario = opts.scenario ?? ACTIVE_SCENARIO_VERSION;
   let base;
+  const table = scenario === "v6" ? PROFILES_V6 : PROFILES_V61;
   if (scenario === "v5") base = PROFILES_V5[key] ?? PROFILES_V5.adult;
-  else if (key === "child") base = PROFILES_V6[childBandFromAge(opts.age)];
-  else base = PROFILES_V6[key] ?? PROFILES_V6.adult;
+  else if (key === "child") base = table[childBandFromAge(opts.age)];
+  else base = table[key] ?? table.adult;
   if (DISTRACTOR_ONLY_QA) return applyDistractorOnlyQa(base);
   if (DISTRACTOR_GIF_SECTIONS_QA) return applyDistractorGifSectionsQa(base);
   if (DISTRACTOR_SECTIONS_ONLY_QA) return applyDistractorSectionsOnlyQa(base);
@@ -452,7 +503,7 @@ function practicePhasesFromTempo(T) {
 }
 
 export function getPracticeProfile(profile) {
-  const v6Tempo = profile.scenarioVersion === "v6" ? tempoOfProfile(profile) : null;
+  const v6Tempo = isV6Family(profile.scenarioVersion) ? tempoOfProfile(profile) : null;
   const phases = v6Tempo
     ? practicePhasesFromTempo(v6Tempo)
     : profile.key === "child"

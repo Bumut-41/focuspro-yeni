@@ -772,7 +772,7 @@ export function buildDocDefinition({
         ? [
             {
               text: isV6
-                ? `Bu rapor V6 DENEYSELDİR. Ana endeksler V6 ile hesaplanmıştır (V5 hesabı + yaş ve tempoya göre geç yanıt eşiği: ${Object.values(metrics.tempoLateMs || {}).join(" / ")} ms). Test temposu: ${profile.scenarioVersion === "v6" ? "V6" : "V6 öncesi (V5) — eşikler bu tempo için tasarlanmadı"}. Klinik karar, danışan e-postası veya resmi arşiv için kullanılmaz — resmi skor V4’tür.`
+                ? `Bu rapor V6 DENEYSELDİR. Ana endeksler V6 ile hesaplanmıştır (V5 hesabı + yaş ve tempoya göre geç yanıt eşiği: ${Object.values(metrics.tempoLateMs || {}).join(" / ")} ms). Test temposu: ${String(profile.scenarioVersion ?? "").startsWith("v6") ? String(profile.scenarioVersion).toUpperCase() : "V6 öncesi (V5) — eşikler bu tempo için tasarlanmadı"}. Klinik karar, danışan e-postası veya resmi arşiv için kullanılmaz — resmi skor V4’tür.`
                 : "Bu rapor V5 DENEYSEL pilottur. Ana endeksler V5 ile hesaplanmıştır (tempo geç eşiği, A/H alt bileşenler). Klinik karar, danışan e-postası veya resmi arşiv için kullanılmaz — resmi skor V4’tür. Faz tabloları kısmen profil geç eşiğini kullanabilir.",
               fontSize: 8,
               color: "#b45309",

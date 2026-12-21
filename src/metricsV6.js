@@ -57,8 +57,8 @@ export function computeMetricsV6(logs, v4LateMs, pressTimeline = [], age = null,
       "V6 DENEYSEL: kullanıcı raporu / kayıtlı skor V4 kalır.",
       `V6 T: geç yanıt eşiği yaş bandı (${band}) + tempo: ${Object.values(V6_LATE_MS[band]).join("/")} ms (yavaş/orta/hızlı).`,
       "V6 A / H / I: V5 ile aynı hesap (yalnızca geç eşik farklı).",
-      profile?.scenarioVersion === "v6"
-        ? "Oturum V6 tempo ile alındı."
+      String(profile?.scenarioVersion ?? "").startsWith("v6")
+        ? `Oturum ${String(profile.scenarioVersion).toUpperCase()} tempo ile alındı.`
         : "UYARI: oturum V6 öncesi tempo ile alındı — V6 eşikleri bu tempo için tasarlanmadı.",
       "V6: klinik norm / tanı eşiği üretilmez."
     ]
