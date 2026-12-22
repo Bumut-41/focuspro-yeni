@@ -111,16 +111,41 @@ const CHILD_10_12_TEMPO_V61 = {
   fast: { soa: 1250, display: 350 }
 };
 
+/* V6.2 (22.12.2026): görünme süresi bir tık daha uzun (~%15–20, 60 Hz kare katı).
+ * SOA (simgeler arası süre) V6 / V6.1 ile AYNI. */
+const ADULT_TEMPO_V62 = {
+  slow: { soa: 1800, display: 467 },
+  medium: { soa: 1300, display: 350 },
+  fast: { soa: 950, display: 300 }
+};
+const TEEN_TEMPO_V62 = {
+  slow: { soa: 1900, display: 567 },
+  medium: { soa: 1400, display: 400 },
+  fast: { soa: 1050, display: 317 }
+};
+const CHILD_6_9_TEMPO_V62 = {
+  slow: { soa: 2200, display: 650 },
+  medium: { soa: 1800, display: 533 },
+  fast: { soa: 1400, display: 417 }
+};
+const CHILD_10_12_TEMPO_V62 = {
+  slow: { soa: 2000, display: 650 },
+  medium: { soa: 1600, display: 533 },
+  fast: { soa: 1250, display: 417 }
+};
+
 /** Aktif test senaryosu (tempo) sürümü. Oturum metrics.scenarioVersion'a yazılır.
- *  v5 → PROFILES_V5 · v6 → PROFILES_V6 (16–21.12.2026 testleri) · v6.1 → PROFILES_V61 */
-export const ACTIVE_SCENARIO_VERSION = "v6.1";
+ *  v5 → PROFILES_V5 · v6 → PROFILES_V6 (16–21.12.2026) · v6.1 → PROFILES_V61 (21–22.12.2026)
+ *  · v6.2 → PROFILES_V62 (aktif) */
+export const ACTIVE_SCENARIO_VERSION = "v6.2";
 
 /**
  * Kullanıcıya gösterilen tempo adı (21.12.2026 kararı: aktif tempoya "V6" denir).
  * Dahili etiketler ayrı kalır: v6.1 = aktif V6 · v6 = 16–21.12 ilk V6 (kısa görünme).
  */
 export function scenarioDisplayName(scenarioVersion) {
-  if (scenarioVersion === "v6.1") return "V6";
+  if (scenarioVersion === "v6.2") return "V6";
+  if (scenarioVersion === "v6.1") return "V6 (21–22 Ara)";
   if (scenarioVersion === "v6") return "V6 (ilk, 16–21 Ara)";
   return "V5";
 }
@@ -376,6 +401,14 @@ export const PROFILES_V61 = {
   adult: { ...PROFILES_V6.adult, phases: adultPhasesFor(ADULT_TEMPO_V61), scenarioVersion: "v6.1" }
 };
 
+/** V6.2 — aktif. V6.1 ile aynı yapı ve SOA; görünme süresi bir tık daha uzun. */
+export const PROFILES_V62 = {
+  child_6_9: { ...PROFILES_V61.child_6_9, phases: childPhasesFor(CHILD_6_9_TEMPO_V62), scenarioVersion: "v6.2" },
+  child_10_12: { ...PROFILES_V61.child_10_12, phases: childPhasesFor(CHILD_10_12_TEMPO_V62), scenarioVersion: "v6.2" },
+  teen: { ...PROFILES_V61.teen, phases: teenPhasesFor(TEEN_TEMPO_V62), scenarioVersion: "v6.2" },
+  adult: { ...PROFILES_V61.adult, phases: adultPhasesFor(ADULT_TEMPO_V62), scenarioVersion: "v6.2" }
+};
+
 /** Çocuk bandı (V6): 6–9 → child_6_9, 10–12 (ve yaş bilinmiyorsa) → child_10_12. */
 export function childBandFromAge(age) {
   const n = Number(age);
@@ -385,13 +418,13 @@ export function childBandFromAge(age) {
 
 /** Kategori anahtarları (child / teen / adult) — aktif senaryo, çocuk varsayılan bandı 10–12. */
 export const PROFILES = {
-  child: PROFILES_V61.child_10_12,
-  teen: PROFILES_V61.teen,
-  adult: PROFILES_V61.adult
+  child: PROFILES_V62.child_10_12,
+  teen: PROFILES_V62.teen,
+  adult: PROFILES_V62.adult
 };
 
 /** Kontrol betikleri için tüm aktif varyantlar. */
-export const ACTIVE_PROFILE_VARIANTS = PROFILES_V61;
+export const ACTIVE_PROFILE_VARIANTS = PROFILES_V62;
 
 export function ageFromBirthDate(isoDate) {
   if (!isoDate) return null;
@@ -414,13 +447,13 @@ export function profileKeyFromAge(age) {
 
 /**
  * @param {string} key  child | teen | adult
- * @param {{ age?: number|null, scenario?: "v5"|"v6"|"v6.1" }} [opts]
- *   scenario verilmezse AKTİF (v6.1). Çocukta bant yaşa göre seçilir.
+ * @param {{ age?: number|null, scenario?: "v5"|"v6"|"v6.1"|"v6.2" }} [opts]
+ *   scenario verilmezse AKTİF (v6.2). Çocukta bant yaşa göre seçilir.
  */
 export function getProfile(key, opts = {}) {
   const scenario = opts.scenario ?? ACTIVE_SCENARIO_VERSION;
   let base;
-  const table = scenario === "v6" ? PROFILES_V6 : PROFILES_V61;
+  const table = scenario === "v6" ? PROFILES_V6 : scenario === "v6.1" ? PROFILES_V61 : PROFILES_V62;
   if (scenario === "v5") base = PROFILES_V5[key] ?? PROFILES_V5.adult;
   else if (key === "child") base = table[childBandFromAge(opts.age)];
   else base = table[key] ?? table.adult;

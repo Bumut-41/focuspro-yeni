@@ -3,7 +3,7 @@
  *
  * 21.12.2026 kararı (Barış): ASIL RAPOR = V6 (`metricsV6.js`: V5 hesabı + yaş/tempo geç eşikleri).
  * Kural: raporun sürümünü TESTİN TEMPOSU belirler → reportScoringVersionForProfile():
- *   - V6 tempolu testler (scenarioVersion v6 / v6.1) → V6
+ *   - V6 tempolu testler (scenarioVersion v6 / v6.1 / v6.2) → V6
  *   - Daha eski (V5 tempo) testler → V4 (eski danışan raporları sessizce değişmesin; V6
  *     eşikleri o tempo için tasarlanmadı)
  * V1–V5 araştırma / karşılaştırma için yönetici panelinde indirilebilir.
