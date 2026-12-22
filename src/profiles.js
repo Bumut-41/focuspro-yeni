@@ -111,27 +111,27 @@ const CHILD_10_12_TEMPO_V61 = {
   fast: { soa: 1250, display: 350 }
 };
 
-/* V6.2 (22.12.2026): görünme süresi bir tık daha uzun (~%15–20, 60 Hz kare katı).
+/* V6.2 (22.12.2026): görünme süresi V6.1'den ~%35 uzun (60 Hz kare katı).
  * SOA (simgeler arası süre) V6 / V6.1 ile AYNI. */
 const ADULT_TEMPO_V62 = {
-  slow: { soa: 1800, display: 467 },
-  medium: { soa: 1300, display: 350 },
-  fast: { soa: 950, display: 300 }
+  slow: { soa: 1800, display: 533 },
+  medium: { soa: 1300, display: 400 },
+  fast: { soa: 950, display: 350 }
 };
 const TEEN_TEMPO_V62 = {
-  slow: { soa: 1900, display: 567 },
-  medium: { soa: 1400, display: 400 },
-  fast: { soa: 1050, display: 317 }
+  slow: { soa: 1900, display: 650 },
+  medium: { soa: 1400, display: 467 },
+  fast: { soa: 1050, display: 367 }
 };
 const CHILD_6_9_TEMPO_V62 = {
-  slow: { soa: 2200, display: 650 },
-  medium: { soa: 1800, display: 533 },
-  fast: { soa: 1400, display: 417 }
+  slow: { soa: 2200, display: 750 },
+  medium: { soa: 1800, display: 617 },
+  fast: { soa: 1400, display: 483 }
 };
 const CHILD_10_12_TEMPO_V62 = {
-  slow: { soa: 2000, display: 650 },
-  medium: { soa: 1600, display: 533 },
-  fast: { soa: 1250, display: 417 }
+  slow: { soa: 2000, display: 750 },
+  medium: { soa: 1600, display: 617 },
+  fast: { soa: 1250, display: 483 }
 };
 
 /** Aktif test senaryosu (tempo) sürümü. Oturum metrics.scenarioVersion'a yazılır.

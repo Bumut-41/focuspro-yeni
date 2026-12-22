@@ -462,7 +462,7 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 
 ## V6.2 tempo (22.12.2026) — aktif
 
-- Kullanıcı isteği: simgeler hâlâ hızlı → görünme süresi bir tık daha uzun (~%15–20, 60 Hz kare katı). SOA DEĞİŞMEDİ.
+- Kullanıcı isteği: simgeler hâlâ hızlı → görünme süresi V6.1'den ~%35 uzun (iki adımda yavaşlatıldı; 60 Hz kare katı). SOA DEĞİŞMEDİ.
 - `PROFILES_V62`, `ACTIVE_SCENARIO_VERSION = "v6.2"`. `PROFILES_V61` (21–22.12 testleri) SİLİNMEZ.
-- Görünme (yavaş/orta/hızlı, ms): 6–9 650/533/417 · 10–12 650/533/417 · ergen 567/400/317 · yetişkin 467/350/300.
+- Görünme (yavaş/orta/hızlı, ms): 6–9 750/617/483 · 10–12 750/617/483 · ergen 650/467/367 · yetişkin 533/400/350.
 - Kullanıcıya adı yine "V6"; `v6.1` → "V6 (21–22 Ara)". V6 puanlama (geç eşikleri) aynı.
