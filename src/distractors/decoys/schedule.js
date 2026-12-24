@@ -30,8 +30,6 @@ export const DECOY_ITEMS = [
   { id: "yana", shape: "triangle_right", color: BLUE },
   { id: "delikli", shape: "triangle_hole", color: BLUE },
   { id: "egik", shape: "triangle_tilt", color: BLUE },
-  { id: "acik-mavi", shape: "triangle", color: "#60A5FA" },
-  { id: "lacivert", shape: "triangle", color: "#1E3A8A" },
   { id: "yarim", shape: "decoy_triangle_half", color: BLUE },
   { id: "yuvarlak", shape: "decoy_triangle_rounded", color: BLUE },
   { id: "ikiz", shape: "decoy_triangle_twin", color: BLUE },

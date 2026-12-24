@@ -184,6 +184,8 @@ export function computeTestValidity(logs, metrics, profile, pressTimeline = [], 
   const V = getReportPdfStrings(locale).validity;
   const late = profile.lateResponseMs;
   const level1Critical = [];
+  /** Kritik bulguların sayısız kodları (geçersiz test PDF'inde sade dille gösterilir). */
+  const level1Codes = [];
   const level2Warnings = [];
   const level3Consistency = [];
 
@@ -194,24 +196,24 @@ export function computeTestValidity(logs, metrics, profile, pressTimeline = [], 
   // V4: hedef (mavi üçgen) üzerinde hızlı basış T'de cezalandırılmaz; kritik geçersizlik sayılmaz.
   if (!dataQualityMode) {
     if (metrics.avgReaction > 0 && metrics.avgReaction < 150) {
-      level1Critical.push(V.l1_avgRt);
+      level1Critical.push(V.l1_avgRt); level1Codes.push("avgRt");
     } else if (targetHits.length >= 5 && fastRate >= 25) {
-      level1Critical.push(fillTemplate(V.l1_fastRate, { rate: fastRate.toFixed(0) }));
+      level1Critical.push(fillTemplate(V.l1_fastRate, { rate: fastRate.toFixed(0) })); level1Codes.push("fastRate");
     }
   } else if (targetHits.length >= 5 && fastRate >= 40) {
     level2Warnings.push(fillTemplate(V.l1_fastRate, { rate: fastRate.toFixed(0) }));
   }
 
   if (metrics.omissionRate > 60) {
-    level1Critical.push(fillTemplate(V.l1_omission, { rate: metrics.omissionRate.toFixed(1) }));
+    level1Critical.push(fillTemplate(V.l1_omission, { rate: metrics.omissionRate.toFixed(1) })); level1Codes.push("omission");
   }
 
   if (metrics.rtStd > 0 && metrics.rtStd < 20 && targetHits.length >= 5) {
-    level1Critical.push(fillTemplate(V.l1_rtSdLow, { sd: metrics.rtStd }));
+    level1Critical.push(fillTemplate(V.l1_rtSdLow, { sd: metrics.rtStd })); level1Codes.push("rtSdLow");
   }
 
   if (metrics.multiPressRate > 50) {
-    level1Critical.push(fillTemplate(V.l1_multi, { rate: metrics.multiPressRate.toFixed(1) }));
+    level1Critical.push(fillTemplate(V.l1_multi, { rate: metrics.multiPressRate.toFixed(1) })); level1Codes.push("multi");
   }
 
   if (metrics.omissionRate >= 40 && metrics.omissionRate <= 60) {
@@ -373,6 +375,7 @@ export function computeTestValidity(logs, metrics, profile, pressTimeline = [], 
     score,
     band,
     level1Critical,
+    level1Codes,
     level2Warnings,
     level3Consistency,
     deductions,

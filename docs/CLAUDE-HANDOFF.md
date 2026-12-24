@@ -466,3 +466,9 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 - `PROFILES_V62`, `ACTIVE_SCENARIO_VERSION = "v6.2"`. `PROFILES_V61` (21–22.12 testleri) SİLİNMEZ.
 - Görünme (yavaş/orta/hızlı, ms): 6–9 850/700/550 · 10–12 850/700/550 · ergen 750/533/417 · yetişkin 617/467/400.
 - Kullanıcıya adı yine "V6"; `v6.1` → "V6 (21–22 Ara)". V6 puanlama (geç eşikleri) aynı.
+
+## 24.12.2026 — üst/alt simge + geçersiz test raporu
+
+- Üst/alt simgelerden (decoys) hedefle AYNI şekil olan iki renk tonu (`acik-mavi`, `lacivert` = dolu yukarı üçgen) çıkarıldı → 15 simge döngüde. Tempo/puanlama aynı (v6.2 etiketi korunur).
+- Geçersiz test PDF'i (`buildInvalidDocDefinition`): puan / geçerlilik endeksi / yüzde GÖSTERİLMEZ, "V6 DENEYSEL" başlığı yok.
+  Başlık "GEÇERLİ SONUÇ ALINAMADI", sade neden (`validity.level1Codes` → `invalidReason_*`) + "Ne yapmalı" önerisi. TR/EN/IT.

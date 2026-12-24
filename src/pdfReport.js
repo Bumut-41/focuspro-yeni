@@ -264,14 +264,16 @@ function buildInvalidDocDefinition({ participant, profile, validity, locale = "t
   const profileDisplay = profileLabel(profileKey, locale) || profile.label;
   const pdf = getReportPdfStrings(locale);
   const dateLoc = dateLocaleForPdf(locale);
+  // Geçersiz testte puan / endeks / yüzde GÖSTERİLMEZ (24.12.2026): sade neden + öneri.
+  const codes = [...new Set(validity.level1Codes ?? [])];
+  const reasons = codes.map((c) => pdf[`invalidReason_${c}`]).filter(Boolean);
   return {
     pageSize: "A4",
     pageMargins: [42, 40, 42, 52],
     defaultStyle: { font: "Roboto", fontSize: 10 },
     background: buildPdfLogoBackground(logoDataUrl),
     content: [
-      coverHeader(locale),
-      sectionTitle(pdf.invalidTitle),
+      coverHeaderBlock(pdf.coverSubtitle),
       {
         table: {
           widths: ["*"],
@@ -279,27 +281,14 @@ function buildInvalidDocDefinition({ participant, profile, validity, locale = "t
             [
               {
                 stack: [
-                  { text: `${pdf.validityIndex}: ${validity.score}/100`, bold: true, fontSize: 14, color: "#dc2626" },
-                  {
-                    columns: [
-                      {
-                        width: 14,
-                        canvas: [{ type: "ellipse", x: 7, y: 8, r1: 5, r2: 5, color: "#dc2626" }],
-                        margin: [0, 4, 4, 0]
-                      },
-                      {
-                        width: "*",
-                        text: pdf.invalidTitle,
-                        bold: true,
-                        fontSize: 16,
-                        color: "#dc2626",
-                        margin: [0, 8, 0, 8]
-                      }
-                    ]
-                  },
-                  { text: validity.summary, fontSize: 10, margin: [0, 0, 0, 10] },
-                  { text: pdf.invalidCritical + ":", bold: true, margin: [0, 0, 0, 6] },
-                  ...validity.level1Critical.map((c) => ({ text: "• " + c, fontSize: 9, color: "#991b1b", margin: [0, 0, 0, 4] }))
+                  { text: pdf.invalidTitle, bold: true, fontSize: 16, color: "#dc2626", margin: [0, 0, 0, 8] },
+                  { text: pdf.invalidLead, fontSize: 11, margin: [0, 0, 0, reasons.length ? 10 : 0] },
+                  ...(reasons.length
+                    ? [
+                        { text: pdf.invalidReasonsTitle + ":", bold: true, margin: [0, 0, 0, 6] },
+                        ...reasons.map((r) => ({ text: "• " + r, fontSize: 10, color: "#991b1b", margin: [0, 0, 0, 4] }))
+                      ]
+                    : [])
                 ],
                 fillColor: "#fef2f2",
                 margin: [14, 14, 14, 14]
@@ -316,13 +305,7 @@ function buildInvalidDocDefinition({ participant, profile, validity, locale = "t
         `${pdf.profile}: ${profileDisplay}`,
         `${pdf.evalDate}: ${new Date().toLocaleDateString(dateLoc)}`
       ]),
-      {
-        text: pdf.invalidNoReport,
-        fontSize: 10,
-        bold: true,
-        color: "#475569",
-        margin: [0, 12, 0, 0]
-      }
+      { text: pdf.invalidAdvice, fontSize: 11, bold: true, color: "#0f172a", margin: [0, 14, 0, 0] }
     ]
   };
 }
