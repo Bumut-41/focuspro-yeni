@@ -472,3 +472,10 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 - Üst/alt simgelerden (decoys) hedefle AYNI şekil olan iki renk tonu (`acik-mavi`, `lacivert` = dolu yukarı üçgen) çıkarıldı → 15 simge döngüde. Tempo/puanlama aynı (v6.2 etiketi korunur).
 - Geçersiz test PDF'i (`buildInvalidDocDefinition`): puan / geçerlilik endeksi / yüzde GÖSTERİLMEZ, "V6 DENEYSEL" başlığı yok.
   Başlık "GEÇERLİ SONUÇ ALINAMADI", sade neden (`validity.level1Codes` → `invalidReason_*`) + "Ne yapmalı" önerisi. TR/EN/IT.
+
+## 24.12.2026 — Süper admin "Gözünden gör" (salt okunur)
+
+- Admin → Kullanıcılar satırında (yalnızca super_admin) "Gözünden gör" → `/kullanici-gorunumu/:id` (`src/pages/ViewAsUserPage.jsx`).
+- Veri tek RPC: `admin_view_user(p_user)` (`supabase/super-admin-view-user.sql`, security definer, `is_super_admin()` şart; davet token'ı verilmez).
+- Bireysel → `IndividualPanel viewAs={data}` (düğmeler gizli, profil kilitli, şifre yok). Uzman → salt okunur tablolar. Altta "Yönetici bilgisi" (son giriş, kredi hareketleri).
+- Kullanıcının oturumuna/şifresine dokunulmaz (gerçek "login as" YOK).

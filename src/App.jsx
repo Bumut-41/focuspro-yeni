@@ -7,6 +7,7 @@ import { AppHeader } from "./components/AppHeader.jsx";
 import { TestChromeProvider, useTestChrome } from "./test/TestChromeContext.jsx";
 import { ProtectedRoute } from "./components/ProtectedRoute.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
+import ViewAsUserPage from "./pages/ViewAsUserPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import ProductTestPage from "./pages/ProductTestPage.jsx";
@@ -118,6 +119,14 @@ function AppRoutes() {
             <Suspense fallback={<p className="fp-loading">{t("common.testLoading")}</p>}>
               <TestFlowPage />
             </Suspense>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/kullanici-gorunumu/:id"
+        element={
+          <ProtectedRoute>
+            <ViewAsUserPage />
           </ProtectedRoute>
         }
       />

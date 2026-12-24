@@ -4,17 +4,22 @@ import { useLocale } from "../i18n/LocaleContext.jsx";
 import { fetchIndividualPurchases, fetchSpecialistPurchases, formatTl } from "../services/purchases.js";
 import { Alert, Card, CardHeader, DataTable } from "./ui.jsx";
 
-export function MyPurchasesPanel() {
+/**
+ * viewRole / viewRows verilirse (süper admin "kullanıcının gözünden gör") veri çekilmez, verilen satırlar gösterilir.
+ */
+export function MyPurchasesPanel({ viewRole = null, viewRows = null } = {}) {
   const { profile } = useAuth();
   const { t, locale, dateLocale } = useLocale();
-  const role = profile?.role;
+  const isView = Array.isArray(viewRows);
+  const role = isView ? viewRole : profile?.role;
   const isBuyer = role === "individual" || role === "psychologist";
-  const [rows, setRows] = useState([]);
+  const [loadedRows, setRows] = useState([]);
+  const rows = isView ? viewRows : loadedRows;
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState(null);
 
   useEffect(() => {
-    if (!isBuyer) return;
+    if (!isBuyer || isView) return;
     let cancelled = false;
     const load = role === "psychologist" ? fetchSpecialistPurchases(200) : fetchIndividualPurchases(200);
     load
@@ -27,7 +32,7 @@ export function MyPurchasesPanel() {
     return () => {
       cancelled = true;
     };
-  }, [isBuyer, role, t]);
+  }, [isBuyer, isView, role, t]);
 
   if (!isBuyer) return null;
 

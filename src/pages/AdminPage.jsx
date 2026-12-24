@@ -1420,6 +1420,11 @@ export default function AdminPage() {
                     <span style={{ fontSize: "0.75rem", color: "var(--fp-text-muted)" }}>{t("common.you")}</span>
                   )}
                   {isSuperAdmin && p.id !== authUser?.id && (
+                    <Button asLink to={`/kullanici-gorunumu/${p.id}`} variant="secondary" size="sm" title="Bu kullanıcının panelini salt okunur görüntüle">
+                      Gözünden gör
+                    </Button>
+                  )}
+                  {isSuperAdmin && p.id !== authUser?.id && (
                     <Button
                       type="button"
                       variant="ghost"

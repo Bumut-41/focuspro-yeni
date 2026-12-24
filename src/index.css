@@ -2452,3 +2452,32 @@ html.test-touch-lock body {
   width: auto;
   min-width: 180px;
 }
+
+/* Süper admin — kullanıcının gözünden gör (salt okunur) */
+.fp-viewas-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 0.9375rem;
+}
+.fp-viewas-bar em {
+  font-style: normal;
+  opacity: 0.85;
+}
+.fp-viewas-body {
+  outline: 3px solid #fecaca;
+  outline-offset: -3px;
+  min-height: 60vh;
+}
+.fp-viewas-admininfo {
+  border: 1px dashed #f59e0b;
+  background: #fffbeb;
+}

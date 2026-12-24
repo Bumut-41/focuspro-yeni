@@ -10,7 +10,9 @@ import { Alert, Badge, Button, Card, CardHeader, EmptyState, Field, Input, Page,
 import { buildProgramPlan, currentProgramWeek } from "./programPlan.js";
 
 /**
- * Bireysel kullanıcı paneli — TEST SÜRÜMÜ (kullanici-paneli kolu; ana siteye alınmadı).
+ * Bireysel kullanıcı paneli (24.12.2026 canlı; program içeriği örnek).
+ * viewAs verilirse (süper admin "kullanıcının gözünden gör"): o kullanıcının verisi, SALT OKUNUR
+ * — işlem düğmeleri gizli, profil alanları kilitli, şifre bölümü yok.
  * Sekmeler: Özet · Programım · Testlerim · Profilim.
  * Sonuç görünürlüğü: şimdilik yalnızca tarih / katılımcı / tür (puan ve rapor yok) — karar bekliyor.
  * Metinler şimdilik yalnızca Türkçe (canlıya almadan önce EN / IT eklenecek).
@@ -46,8 +48,13 @@ function TestBanner() {
   );
 }
 
-export function IndividualPanel({ hasInviteTest = false }) {
-  const { user, profile, credits, refreshProfile } = useAuth();
+export function IndividualPanel({ hasInviteTest = false, viewAs = null }) {
+  const auth = useAuth();
+  const readOnly = !!viewAs;
+  const user = readOnly ? { id: viewAs.profile?.id, email: viewAs.profile?.email } : auth.user;
+  const profile = readOnly ? viewAs.profile : auth.profile;
+  const credits = readOnly ? viewAs.profile?.test_credits ?? 0 : auth.credits;
+  const refreshProfile = auth.refreshProfile;
   const { locale, strings } = useLocale();
   const dateLocale = strings.meta?.dateLocale ?? "tr-TR";
   const [tab, setTab] = useState("ozet");
@@ -55,6 +62,11 @@ export function IndividualPanel({ hasInviteTest = false }) {
   const [testsState, setTestsState] = useState({ loading: true, setupMissing: false, error: "" });
 
   useEffect(() => {
+    if (readOnly) {
+      setTests(viewAs.tests ?? []);
+      setTestsState({ loading: false, setupMissing: false, error: "" });
+      return undefined;
+    }
     let alive = true;
     fetchMyTestSessions()
       .then(({ rows, setupMissing }) => {
@@ -66,7 +78,7 @@ export function IndividualPanel({ hasInviteTest = false }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [readOnly, viewAs]);
 
   const participants = useMemo(() => {
     const map = new Map();
@@ -93,11 +105,11 @@ export function IndividualPanel({ hasInviteTest = false }) {
     <Page wide>
       <Card>
         <CardHeader
-          title={`Hoş geldiniz, ${profile?.full_name ?? ""}`}
+          title={readOnly ? profile?.full_name ?? "" : `Hoş geldiniz, ${profile?.full_name ?? ""}`}
           description="Programınızı, testlerinizi ve profil bilgilerinizi buradan takip edin."
           action={<Badge variant="primary">Bireysel</Badge>}
         />
-        <TestBanner />
+        {!readOnly && <TestBanner />}
         <div className="fp-userpanel-tabs" role="tablist">
           {TABS.map((t) => (
             <button
@@ -123,6 +135,8 @@ export function IndividualPanel({ hasInviteTest = false }) {
           plan={plan}
           dateLocale={dateLocale}
           onGo={setTab}
+          readOnly={readOnly}
+          purchases={readOnly ? viewAs.individual_purchases ?? [] : null}
         />
       )}
       {tab === "program" && (
@@ -137,13 +151,13 @@ export function IndividualPanel({ hasInviteTest = false }) {
         />
       )}
       {tab === "testler" && <TestsTab tests={tests} state={testsState} dateLocale={dateLocale} locale={locale} />}
-      {tab === "profil" && <ProfileTab user={user} profile={profile} refreshProfile={refreshProfile} credits={credits} />}
+      {tab === "profil" && <ProfileTab user={user} profile={profile} refreshProfile={refreshProfile} credits={credits} readOnly={readOnly} />}
     </Page>
   );
 }
 
 /* ── Özet ───────────────────────────────────────────────────────────────── */
-function OverviewTab({ credits, hasInviteTest, lastTest, week, plan, dateLocale, onGo }) {
+function OverviewTab({ credits, hasInviteTest, lastTest, week, plan, dateLocale, onGo, readOnly = false, purchases = null }) {
   const today = plan?.weeks?.[Math.max(0, (week ?? 1) - 1)];
   return (
     <>
@@ -167,7 +181,7 @@ function OverviewTab({ credits, hasInviteTest, lastTest, week, plan, dateLocale,
           </ul>
         ) : null}
         <Stack gap={10} style={{ marginTop: 12 }} wrap>
-          {hasInviteTest ? (
+          {readOnly ? null : hasInviteTest ? (
             <Button asLink to="/test" variant="primary">
               Davetli teste başla
             </Button>
@@ -186,7 +200,7 @@ function OverviewTab({ credits, hasInviteTest, lastTest, week, plan, dateLocale,
         </Stack>
       </Card>
 
-      <MyPurchasesPanel />
+      {readOnly ? <MyPurchasesPanel viewRole="individual" viewRows={purchases} /> : <MyPurchasesPanel />}
     </>
   );
 }
@@ -321,7 +335,7 @@ function TestsTab({ tests, state, dateLocale, locale }) {
 }
 
 /* ── Profilim ───────────────────────────────────────────────────────────── */
-function ProfileTab({ user, profile, refreshProfile, credits }) {
+function ProfileTab({ user, profile, refreshProfile, credits, readOnly = false }) {
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
   const [birth, setBirth] = useState(profile?.birth_date ?? "");
   const [msg, setMsg] = useState(null);
@@ -355,6 +369,28 @@ function ProfileTab({ user, profile, refreshProfile, credits }) {
     setPw("");
     setPw2("");
     setPwMsg({ v: "success", t: "Şifreniz güncellendi." });
+  }
+
+  if (readOnly) {
+    return (
+      <Card>
+        <CardHeader title="Profil bilgileri" />
+        <div className="fp-userpanel-form">
+          <Field label="Ad soyad">
+            <Input value={profile?.full_name ?? ""} disabled />
+          </Field>
+          <Field label="Doğum tarihi">
+            <Input type="date" value={profile?.birth_date ?? ""} disabled />
+          </Field>
+          <Field label="E-posta">
+            <Input value={user?.email ?? ""} disabled />
+          </Field>
+          <Field label="Hesap türü / test hakkı">
+            <Input value={`Bireysel · ${credits} test hakkı`} disabled />
+          </Field>
+        </div>
+      </Card>
+    );
   }
 
   return (
