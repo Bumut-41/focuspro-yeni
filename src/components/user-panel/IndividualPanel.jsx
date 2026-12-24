@@ -18,9 +18,13 @@ import { buildProgramPlan, currentProgramWeek } from "./programPlan.js";
  * Metinler şimdilik yalnızca Türkçe (canlıya almadan önce EN / IT eklenecek).
  */
 
+/** 12 haftalık program henüz başlamadı (24.12.2026) → sekme, "Bugün" kartı ve program kutusu gizli.
+ *  Program açılınca true yapın (programPlan.js hazır). */
+const PROGRAM_ENABLED = false;
+
 const TABS = [
   { key: "ozet", label: "Özet" },
-  { key: "program", label: "Programım" },
+  ...(PROGRAM_ENABLED ? [{ key: "program", label: "Programım" }] : []),
   { key: "testler", label: "Testlerim" },
   { key: "profil", label: "Profilim" }
 ];
@@ -106,10 +110,10 @@ export function IndividualPanel({ hasInviteTest = false, viewAs = null }) {
       <Card>
         <CardHeader
           title={readOnly ? profile?.full_name ?? "" : `Hoş geldiniz, ${profile?.full_name ?? ""}`}
-          description="Programınızı, testlerinizi ve profil bilgilerinizi buradan takip edin."
+          description={PROGRAM_ENABLED ? "Programınızı, testlerinizi ve profil bilgilerinizi buradan takip edin." : "Testlerinizi ve profil bilgilerinizi buradan takip edin."}
           action={<Badge variant="primary">Bireysel</Badge>}
         />
-        {!readOnly && <TestBanner />}
+        {!readOnly && PROGRAM_ENABLED && <TestBanner />}
         <div className="fp-userpanel-tabs" role="tablist">
           {TABS.map((t) => (
             <button
@@ -139,7 +143,7 @@ export function IndividualPanel({ hasInviteTest = false, viewAs = null }) {
           purchases={readOnly ? viewAs.individual_purchases ?? [] : null}
         />
       )}
-      {tab === "program" && (
+      {PROGRAM_ENABLED && tab === "program" && (
         <ProgramTab
           plan={plan}
           week={week}
@@ -164,41 +168,51 @@ function OverviewTab({ credits, hasInviteTest, lastTest, week, plan, dateLocale,
       <div className="fp-userpanel-stats">
         <Stat label="Test hakkınız" value={hasInviteTest ? "Davet" : credits} sub={hasInviteTest ? "Uzmanınızın daveti hazır" : "Her test 1 hak kullanır"} />
         <Stat label="Son test" value={lastTest ? fmtDate(lastTest.created_at, dateLocale) : "—"} sub={lastTest?.participant_name ?? "Henüz test yok"} />
-        <Stat label="Program" value={week ? `${week}. hafta` : "Başlamadı"} sub={week ? "12 haftalık gelişim programı" : "İlk testinizden sonra başlar"} />
+        {PROGRAM_ENABLED && (
+          <Stat label="Program" value={week ? `${week}. hafta` : "Başlamadı"} sub={week ? "12 haftalık gelişim programı" : "İlk testinizden sonra başlar"} />
+        )}
       </div>
 
-      <Card>
-        <CardHeader title="Bugün" description={today ? `${today.title} — ${today.focus}` : "Programınız ilk testinizden sonra oluşturulur."} />
-        {today ? (
-          <ul className="fp-userpanel-tasks">
-            {today.daily.map((d) => (
-              <li key={d.title}>
-                <span className="fp-userpanel-task-kind">{d.kind}</span>
-                <strong>{d.title}</strong>
-                <span className="fp-userpanel-task-min">{d.minutes} dk</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <Stack gap={10} style={{ marginTop: 12 }} wrap>
-          {readOnly ? null : hasInviteTest ? (
-            <Button asLink to="/test" variant="primary">
-              Davetli teste başla
-            </Button>
-          ) : credits < 1 ? (
-            <Button asLink to="/test-satin-al" variant="primary">
-              Test satın al
-            </Button>
+      {(PROGRAM_ENABLED || !readOnly) && (
+        <Card>
+          {PROGRAM_ENABLED ? (
+            <CardHeader title="Bugün" description={today ? `${today.title} — ${today.focus}` : "Programınız ilk testinizden sonra oluşturulur."} />
           ) : (
-            <Button asLink to="/test" variant="primary">
-              Yeni test başlat
-            </Button>
+            <CardHeader title="Test" description="Yeni bir test başlatabilir ya da test hakkı satın alabilirsiniz. Raporunuz test bitiminde e-posta adresinize gönderilir." />
           )}
-          <Button type="button" variant="secondary" onClick={() => onGo("program")}>
-            Programı aç
-          </Button>
-        </Stack>
-      </Card>
+          {PROGRAM_ENABLED && today ? (
+            <ul className="fp-userpanel-tasks">
+              {today.daily.map((d) => (
+                <li key={d.title}>
+                  <span className="fp-userpanel-task-kind">{d.kind}</span>
+                  <strong>{d.title}</strong>
+                  <span className="fp-userpanel-task-min">{d.minutes} dk</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <Stack gap={10} style={{ marginTop: 12 }} wrap>
+            {readOnly ? null : hasInviteTest ? (
+              <Button asLink to="/test" variant="primary">
+                Davetli teste başla
+              </Button>
+            ) : credits < 1 ? (
+              <Button asLink to="/test-satin-al" variant="primary">
+                Test satın al
+              </Button>
+            ) : (
+              <Button asLink to="/test" variant="primary">
+                Yeni test başlat
+              </Button>
+            )}
+            {PROGRAM_ENABLED && (
+              <Button type="button" variant="secondary" onClick={() => onGo("program")}>
+                Programı aç
+              </Button>
+            )}
+          </Stack>
+        </Card>
+      )}
 
       {readOnly ? <MyPurchasesPanel viewRole="individual" viewRows={purchases} /> : <MyPurchasesPanel />}
     </>
