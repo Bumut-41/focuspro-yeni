@@ -1,5 +1,6 @@
 import { dayEndIso, dayStartIso, likeTerm } from "../lib/listFilters.js";
 import { supabase } from "../lib/supabase.js";
+import { getViewAs, isViewAs } from "../lib/viewAs.js";
 
 export async function saveTestSession({
   participant,
@@ -39,6 +40,18 @@ export async function attachSessionPressTimeline(sessionId, pressTimeline = []) 
   if (error) throw error;
 }
 
+/* Süper admin görüntüleme: aynı filtreler, kopya veri üzerinde. */
+function filterViewAsSessions(rows, { query = "", profile = "", from = "", to = "" } = {}) {
+  const term = String(query || "").trim().toLocaleLowerCase("tr");
+  return rows.filter((r) => {
+    if (profile && r.profile_key !== profile) return false;
+    if (from && r.created_at < dayStartIso(from)) return false;
+    if (to && r.created_at > dayEndIso(to)) return false;
+    if (term && !String(r.participant_name || "").toLocaleLowerCase("tr").includes(term)) return false;
+    return true;
+  });
+}
+
 function applySessionFilters(request, { query = "", profile = "", from = "", to = "", ownerIds = [] } = {}) {
   let next = request;
   if (profile) next = next.eq("profile_key", profile);
@@ -57,6 +70,7 @@ function applySessionFilters(request, { query = "", profile = "", from = "", to 
 export async function fetchMySessions(options = {}) {
   const opts = typeof options === "number" ? { limit: options } : options;
   const limit = opts.limit ?? 200;
+  if (isViewAs()) return filterViewAsSessions(getViewAs()?.sessions ?? [], opts).slice(0, limit);
   let request = supabase
     .from("test_sessions")
     .select(

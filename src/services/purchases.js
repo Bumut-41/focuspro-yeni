@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase.js";
+import { getViewAs, isViewAs } from "../lib/viewAs.js";
 import { triggerBlobDownload } from "../lib/triggerBlobDownload.js";
 
 export const INDIVIDUAL_TEST_PRICE_TL = 1500;
@@ -35,6 +36,7 @@ export async function purchaseIndividualTests(input) {
 }
 
 export async function fetchIndividualPurchases(limit = 200) {
+  if (isViewAs()) return (getViewAs()?.individual_purchases ?? []).slice(0, limit);
   const { data, error } = await supabase
     .from("individual_test_purchases")
     .select(
@@ -138,6 +140,7 @@ export async function purchaseSpecialistTests(input) {
 }
 
 export async function fetchSpecialistPurchases(limit = 5000) {
+  if (isViewAs()) return (getViewAs()?.specialist_purchases ?? []).slice(0, limit);
   const { data, error } = await supabase
     .from("specialist_test_purchases")
     .select(

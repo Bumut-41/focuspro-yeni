@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase.js";
+import { getViewAs, isViewAs } from "../lib/viewAs.js";
 
 const CLIENT_COLUMNS =
   "id, specialist_id, full_name, birth_date, gender, email, phone, address, notes, guardian_consent, created_at";
@@ -27,6 +28,7 @@ function clientPayload(client) {
 }
 
 export async function fetchMyClients() {
+  if (isViewAs()) return getViewAs()?.clients ?? [];
   const { data, error } = await supabase
     .from("specialist_clients")
     .select(CLIENT_COLUMNS)

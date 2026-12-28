@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase.js";
+import { getViewAs, isViewAs } from "../lib/viewAs.js";
 
 /**
  * Kullanıcının kendi testlerinin özet listesi (puan / rapor YOK).
@@ -6,6 +7,7 @@ import { supabase } from "../lib/supabase.js";
  * Fonksiyon henüz kurulmadıysa { setupMissing: true } döner.
  */
 export async function fetchMyTestSessions() {
+  if (isViewAs()) return { rows: getViewAs()?.tests ?? [], setupMissing: false };
   if (!supabase) return { rows: [], setupMissing: false };
   const { data, error } = await supabase.rpc("my_test_sessions");
   if (error) {

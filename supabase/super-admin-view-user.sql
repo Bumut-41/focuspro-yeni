@@ -1,5 +1,6 @@
 -- Süper admin: "Kullanıcının gözünden gör" (SALT OKUNUR).
--- Supabase SQL Editor'da bir kez çalıştırın. Yalnızca yeni bir fonksiyon ekler; veri değiştirmez.
+-- 28.12.2026: "sessions" eklendi (uzman panelinin birebir görünümü) → dosyayı YENİDEN çalıştırın.
+-- Supabase SQL Editor'da çalıştırın. Yalnızca yeni bir fonksiyon ekler; veri değiştirmez.
 --
 -- Yalnızca super_admin rolü çağırabilir (diğer herkes 'forbidden' hatası alır).
 -- Seçilen kullanıcının panelde gördüğü bilgileri tek seferde döndürür:
@@ -15,10 +16,57 @@ set search_path = public
 as $$
 declare
   v jsonb;
+  v_role text;
+  v_sessions jsonb;
 begin
   if not public.is_super_admin() then
     raise exception 'forbidden' using errcode = '42501';
   end if;
+
+  select p.role into v_role from public.profiles p where p.id = p_user;
+
+  -- Kullanıcının kendi panelindeki test listesi (fetchMySessions ile aynı sütunlar; ham kayıt yok).
+  -- Birebir görünüm için o kullanıcının GERÇEKTE görebildiği satırlar:
+  --   admin/super_admin → tüm testler (son 200)
+  --   diğerleri → test_sessions okuma kuralı kullanıcıya izin veriyorsa kendi + davet testleri, vermiyorsa (admin-only) hiç.
+  select coalesce(jsonb_agg(jsonb_build_object(
+      'id', s.id,
+      'participant_name', s.participant_name,
+      'participant_age', s.participant_age,
+      'profile_key', s.profile_key,
+      'metrics', s.metrics,
+      'created_at', s.created_at,
+      'pdf_path', s.pdf_path,
+      'admin_pdf_path', s.admin_pdf_path,
+      'invite_id', s.invite_id,
+      'report_email_sent_at', s.report_email_sent_at,
+      'report_email_to', s.report_email_to,
+      'report_email_status', s.report_email_status,
+      'report_email_error_code', s.report_email_error_code,
+      'report_email_error_detail', s.report_email_error_detail
+    ) order by s.created_at desc), '[]'::jsonb)
+  into v_sessions
+  from (
+    select * from public.test_sessions s0
+    where
+      (v_role in ('admin', 'super_admin'))
+      or (
+        exists (
+          select 1 from pg_policies pp
+          where pp.schemaname = 'public' and pp.tablename = 'test_sessions'
+            and pp.cmd in ('SELECT', 'ALL') and coalesce(pp.qual, '') ilike '%auth.uid()%'
+        )
+        and (
+          s0.owner_id = p_user
+          or s0.id in (
+            select i.session_id from public.test_invites i
+            where i.psychologist_id = p_user and i.session_id is not null
+          )
+        )
+      )
+    order by s0.created_at desc
+    limit 200
+  ) s;
 
   select jsonb_build_object(
     'profile', to_jsonb(p) || jsonb_build_object(
@@ -39,6 +87,7 @@ begin
       from public.test_sessions s
       where s.owner_id = p.id
     ), '[]'::jsonb),
+    'sessions', v_sessions,
     'individual_purchases', coalesce((
       select jsonb_agg(to_jsonb(x) order by x.created_at desc)
       from public.individual_test_purchases x

@@ -7,7 +7,8 @@ import { AppHeader } from "./components/AppHeader.jsx";
 import { TestChromeProvider, useTestChrome } from "./test/TestChromeContext.jsx";
 import { ProtectedRoute } from "./components/ProtectedRoute.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
-import ViewAsUserPage from "./pages/ViewAsUserPage.jsx";
+import ViewAsUserPage, { ViewAsBar } from "./pages/ViewAsUserPage.jsx";
+import { useAuth } from "./auth/AuthContext.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import ProductTestPage from "./pages/ProductTestPage.jsx";
@@ -44,6 +45,7 @@ function Shell({ children }) {
 
   return (
     <div className={immersive ? "app-shell app-shell--immersive" : "app-shell"}>
+      <ViewAsBar />
       {!immersive && <AppHeader />}
       <main
         className={
@@ -56,6 +58,19 @@ function Shell({ children }) {
       >
         {children}
       </main>
+    </div>
+  );
+}
+
+/* Süper admin görüntülemesinde test başlatılmaz (kayıt/kredi yazar). */
+function ViewAsTestGuard({ children }) {
+  const { isViewAs } = useAuth();
+  if (!isViewAs) return children;
+  return (
+    <div className="fp-page" style={{ padding: 24 }}>
+      <p className="fp-alert fp-alert--info">
+        Salt okunur görüntüleme: bu kullanıcı adına test başlatılamaz. Kullanıcı bu sayfada testi başlatır.
+      </p>
     </div>
   );
 }
@@ -116,9 +131,11 @@ function AppRoutes() {
         path="/test"
         element={
           <ProtectedRoute>
-            <Suspense fallback={<p className="fp-loading">{t("common.testLoading")}</p>}>
-              <TestFlowPage />
-            </Suspense>
+            <ViewAsTestGuard>
+              <Suspense fallback={<p className="fp-loading">{t("common.testLoading")}</p>}>
+                <TestFlowPage />
+              </Suspense>
+            </ViewAsTestGuard>
           </ProtectedRoute>
         }
       />

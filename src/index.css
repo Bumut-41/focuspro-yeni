@@ -2481,3 +2481,11 @@ html.test-touch-lock body {
   border: 1px dashed #f59e0b;
   background: #fffbeb;
 }
+.fp-viewas-actions {
+  display: inline-flex;
+  gap: 8px;
+}
+.fp-viewas-bar .fp-viewas-infobtn {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
+}

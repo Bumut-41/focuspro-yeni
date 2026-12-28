@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { hasAdminAccess } from "../lib/userRoles.js";
 import { supabase, supabaseConfigured } from "../lib/supabase.js";
+import { getViewAs, savedViewAsUserId, startViewAs, stopViewAs, subscribeViewAs } from "../lib/viewAs.js";
+import { fetchUserView } from "../services/viewAsUser.js";
 
 const AuthContext = createContext(null);
 
@@ -44,7 +46,36 @@ export function AuthProvider({ children }) {
     return () => sub.subscription.unsubscribe();
   }, [loadProfile]);
 
+  /* Süper admin "kullanıcının gözünden gör" (salt okunur). */
+  const [viewData, setViewData] = useState(getViewAs());
+  useEffect(() => subscribeViewAs(setViewData), []);
+
+  /** @returns {Promise<"ok"|"setup"|"forbidden"|"notfound">} */
+  const beginViewAs = useCallback(async (userId) => {
+    stopViewAs();
+    const r = await fetchUserView(userId);
+    if (r.setupMissing) return "setup";
+    if (r.forbidden) return "forbidden";
+    if (r.notFound || !r.data) return "notfound";
+    startViewAs(r.data);
+    return "ok";
+  }, []);
+
+  const endViewAs = useCallback(() => stopViewAs(), []);
+
+  // Sayfa yenilenince görüntülemeye devam et (yalnızca gerçek oturum süper admin ise).
+  useEffect(() => {
+    if (!profile) return;
+    if (profile.role !== "super_admin") {
+      if (getViewAs() || savedViewAsUserId()) stopViewAs();
+      return;
+    }
+    const saved = savedViewAsUserId();
+    if (saved && !getViewAs()) beginViewAs(saved).catch(() => stopViewAs());
+  }, [profile, beginViewAs]);
+
   const signOut = useCallback(async () => {
+    stopViewAs();
     if (supabase) await supabase.auth.signOut();
     setUser(null);
     setProfile(null);
@@ -52,11 +83,39 @@ export function AuthProvider({ children }) {
 
   const needsProfileCompletion = Boolean(user && profile && profile.profile_completed === false);
 
-  const value = useMemo(
-    () => ({
+  const value = useMemo(() => {
+    const realIsSuperAdmin = profile?.role === "super_admin";
+    const base = {
+      loading,
+      isSupabaseReady: supabaseConfigured,
+      realProfile: profile,
+      realIsSuperAdmin,
+      beginViewAs,
+      endViewAs
+    };
+    if (viewData && realIsSuperAdmin) {
+      const vp = viewData.profile ?? {};
+      return {
+        ...base,
+        user: { id: vp.id, email: vp.email },
+        profile: vp,
+        isViewAs: true,
+        viewAsData: viewData,
+        isSuperAdmin: false,
+        isAdmin: hasAdminAccess(vp.role),
+        isPsychologist: vp.role === "psychologist",
+        credits: vp.test_credits ?? 0,
+        needsProfileCompletion: false,
+        refreshProfile: async () => {},
+        signOut: async () => stopViewAs()
+      };
+    }
+    return {
+      ...base,
       user,
       profile,
-      loading,
+      isViewAs: false,
+      viewAsData: null,
       isSupabaseReady: supabaseConfigured,
       isSuperAdmin: profile?.role === "super_admin",
       isAdmin: hasAdminAccess(profile?.role),
@@ -65,9 +124,8 @@ export function AuthProvider({ children }) {
       needsProfileCompletion,
       refreshProfile,
       signOut
-    }),
-    [user, profile, loading, needsProfileCompletion, refreshProfile, signOut]
-  );
+    };
+  }, [user, profile, loading, needsProfileCompletion, refreshProfile, signOut, viewData, beginViewAs, endViewAs]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

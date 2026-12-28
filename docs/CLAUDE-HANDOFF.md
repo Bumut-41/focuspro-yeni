@@ -479,3 +479,13 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 - Veri tek RPC: `admin_view_user(p_user)` (`supabase/super-admin-view-user.sql`, security definer, `is_super_admin()` şart; davet token'ı verilmez).
 - Bireysel → `IndividualPanel viewAs={data}` (düğmeler gizli, profil kilitli, şifre yok). Uzman → salt okunur tablolar. Altta "Yönetici bilgisi" (son giriş, kredi hareketleri).
 - Kullanıcının oturumuna/şifresine dokunulmaz (gerçek "login as" YOK).
+
+## 28.12.2026 — "Gözünden gör" birebir (site geneli, salt okunur)
+
+- `src/lib/viewAs.js`: görüntüleme açıkken Supabase istemcisinde insert/update/upsert/delete, okuma dışı RPC'ler,
+  edge fonksiyonları, storage yükleme/silme ve `auth.updateUser` KAPALI (VIEW_AS_READONLY). Kapatınca eski hâline döner.
+- `AuthContext`: `beginViewAs(id)` / `endViewAs()`; görüntülemede `user/profile/credits/isPsychologist` hedef kullanıcının,
+  `realProfile/realIsSuperAdmin` gerçek oturum. Sayfa yenilense de sessionStorage ile sürer (yalnızca gerçek super_admin).
+- Servisler (`fetchMySessions`, `fetchMyClients`, `fetchMyInvites`, satın almalar, `fetchMyTestSessions`) görüntülemede
+  `admin_view_user` kopyasından okur. `/test` görüntülemede kapalı. Üstte `ViewAsBar` (Yönetici bilgisi + Kapat).
+- `admin_view_user` → `sessions` (panel sütunları; hedefin gerçekten görebildiği satırlar, pg_policies'e göre). SQL YENİDEN çalıştırılmalı.

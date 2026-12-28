@@ -54,10 +54,11 @@ function TestBanner() {
 
 export function IndividualPanel({ hasInviteTest = false, viewAs = null }) {
   const auth = useAuth();
-  const readOnly = !!viewAs;
-  const user = readOnly ? { id: viewAs.profile?.id, email: viewAs.profile?.email } : auth.user;
-  const profile = readOnly ? viewAs.profile : auth.profile;
-  const credits = readOnly ? viewAs.profile?.test_credits ?? 0 : auth.credits;
+  // viewAs prop (eski) ya da süper admin genel görüntüleme modu → salt okunur.
+  const readOnly = !!viewAs || !!auth.isViewAs;
+  const user = viewAs ? { id: viewAs.profile?.id, email: viewAs.profile?.email } : auth.user;
+  const profile = viewAs ? viewAs.profile : auth.profile;
+  const credits = viewAs ? viewAs.profile?.test_credits ?? 0 : auth.credits;
   const refreshProfile = auth.refreshProfile;
   const { locale, strings } = useLocale();
   const dateLocale = strings.meta?.dateLocale ?? "tr-TR";
@@ -66,7 +67,7 @@ export function IndividualPanel({ hasInviteTest = false, viewAs = null }) {
   const [testsState, setTestsState] = useState({ loading: true, setupMissing: false, error: "" });
 
   useEffect(() => {
-    if (readOnly) {
+    if (viewAs) {
       setTests(viewAs.tests ?? []);
       setTestsState({ loading: false, setupMissing: false, error: "" });
       return undefined;
@@ -82,7 +83,7 @@ export function IndividualPanel({ hasInviteTest = false, viewAs = null }) {
     return () => {
       alive = false;
     };
-  }, [readOnly, viewAs]);
+  }, [viewAs]);
 
   const participants = useMemo(() => {
     const map = new Map();
@@ -109,11 +110,11 @@ export function IndividualPanel({ hasInviteTest = false, viewAs = null }) {
     <Page wide>
       <Card>
         <CardHeader
-          title={readOnly ? profile?.full_name ?? "" : `Hoş geldiniz, ${profile?.full_name ?? ""}`}
+          title={`Hoş geldiniz, ${profile?.full_name ?? ""}`}
           description={PROGRAM_ENABLED ? "Programınızı, testlerinizi ve profil bilgilerinizi buradan takip edin." : "Testlerinizi ve profil bilgilerinizi buradan takip edin."}
           action={<Badge variant="primary">Bireysel</Badge>}
         />
-        {!readOnly && PROGRAM_ENABLED && <TestBanner />}
+        {!viewAs && PROGRAM_ENABLED && <TestBanner />}
         <div className="fp-userpanel-tabs" role="tablist">
           {TABS.map((t) => (
             <button
@@ -139,8 +140,8 @@ export function IndividualPanel({ hasInviteTest = false, viewAs = null }) {
           plan={plan}
           dateLocale={dateLocale}
           onGo={setTab}
-          readOnly={readOnly}
-          purchases={readOnly ? viewAs.individual_purchases ?? [] : null}
+          readOnly={!!viewAs}
+          purchases={viewAs ? viewAs.individual_purchases ?? [] : null}
         />
       )}
       {PROGRAM_ENABLED && tab === "program" && (
@@ -214,7 +215,7 @@ function OverviewTab({ credits, hasInviteTest, lastTest, week, plan, dateLocale,
         </Card>
       )}
 
-      {readOnly ? <MyPurchasesPanel viewRole="individual" viewRows={purchases} /> : <MyPurchasesPanel />}
+      {purchases ? <MyPurchasesPanel viewRole="individual" viewRows={purchases} /> : <MyPurchasesPanel />}
     </>
   );
 }

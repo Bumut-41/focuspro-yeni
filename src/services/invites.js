@@ -1,6 +1,7 @@
 import { profileLabel } from "../i18n/index.js";
 import { ageFromBirthDate, profileKeyFromAge } from "../profiles.js";
 import { supabase } from "../lib/supabase.js";
+import { getViewAs, isViewAs } from "../lib/viewAs.js";
 
 export async function getInviteByToken(token) {
   const { data, error } = await supabase.rpc("get_invite_by_token", { p_token: token });
@@ -15,6 +16,7 @@ export async function acceptTestInvite(token) {
 }
 
 export async function getActiveInviteForUser() {
+  if (isViewAs()) return null;
   const { data, error } = await supabase.rpc("get_active_invite_for_user");
   if (error) throw error;
   return data;
@@ -113,6 +115,7 @@ export function inviteClientAgeLabel(invite, clients = [], locale = "tr") {
 }
 
 export async function fetchMyInvites(limit = 50) {
+  if (isViewAs()) return (getViewAs()?.invites ?? []).slice(0, limit);
   let { data, error } = await supabase
     .from("test_invites")
     .select(INVITE_SELECT)
