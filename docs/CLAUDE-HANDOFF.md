@@ -502,3 +502,8 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 - `DashboardPage` (yalnız psychologist): karşılama kartının altında sekmeler — Genel bakış · Danışanlarım · Test davetleri ·
   Danışan testleri · Satın almalarım (`SPEC_TABS`, adres `#danisanlar` vb.). Genel bakışta tıklanabilir sayı kutuları.
   Admin / bireysel görünümü değişmedi.
+
+## 29.12.2026 — Yönetim alt menü
+
+- `AdminPage`: solda gruplu, yapışkan menü (Genel · Kullanıcılar · Testler · Satışlar · Başvurular ve mesajlar), her alt sayfada görünür;
+  `/admin` = tıklanabilir sayı kutuları. Dar ekranda menü üstte yatay kayar. Bölüm adresleri ve içerikleri aynı.

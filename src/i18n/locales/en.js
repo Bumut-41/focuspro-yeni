@@ -484,6 +484,18 @@ export const en = {
     pdfCreateFailed: "Could not create PDF."
   },
   admin: {
+    overviewNav: "Overview",
+    groups: { overview: "General", users: "Users", tests: "Tests", sales: "Sales", requests: "Applications & messages" },
+    tiles: {
+      users: "Users",
+      tests: "Tests",
+      purchases: "Individual purchases",
+      specialistPurchases: "Specialist purchases",
+      specialistApplications: "Specialist applications",
+      applications: "Institutional applications",
+      messages: "Contact messages",
+      open: "Open"
+    },
     title: "Administration",
     description:
       "All users and test results. Download participant test report and press report PDF for each session.",

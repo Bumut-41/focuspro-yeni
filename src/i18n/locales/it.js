@@ -485,6 +485,18 @@ export const it = {
     pdfCreateFailed: "Impossibile creare il PDF."
   },
   admin: {
+    overviewNav: "Panoramica",
+    groups: { overview: "Generale", users: "Utenti", tests: "Test", sales: "Vendite", requests: "Richieste e messaggi" },
+    tiles: {
+      users: "Utenti",
+      tests: "Test",
+      purchases: "Acquisti individuali",
+      specialistPurchases: "Acquisti specialisti",
+      specialistApplications: "Candidature specialisti",
+      applications: "Richieste istituzionali",
+      messages: "Messaggi di contatto",
+      open: "Apri"
+    },
     title: "Amministrazione",
     description:
       "Tutti gli utenti e i risultati dei test. Per ogni sessione scarica il report del partecipante e il PDF delle pressioni.",

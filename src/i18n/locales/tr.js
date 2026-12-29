@@ -484,6 +484,18 @@ export const tr = {
     pdfCreateFailed: "PDF oluşturulamadı."
   },
   admin: {
+    overviewNav: "Genel bakış",
+    groups: { overview: "Genel", users: "Kullanıcılar", tests: "Testler", sales: "Satışlar", requests: "Başvurular ve mesajlar" },
+    tiles: {
+      users: "Kullanıcılar",
+      tests: "Testler",
+      purchases: "Bireysel satın almalar",
+      specialistPurchases: "Uzman satın almaları",
+      specialistApplications: "Uzman başvuruları",
+      applications: "Kurumsal başvurular",
+      messages: "İletişim mesajları",
+      open: "Aç"
+    },
     title: "Yönetim",
     description:
       "Tüm kullanıcılar ve test sonuçları. Her oturum için test raporu ve basış raporu PDF indirilebilir.",

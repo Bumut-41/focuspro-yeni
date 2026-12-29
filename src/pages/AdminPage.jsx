@@ -604,36 +604,84 @@ export default function AdminPage() {
     }
   }
 
+  /* Yönetim alt menüsü (29.12.2026): solda gruplu menü, her sayfada görünür; /admin = genel bakış kutuları. */
+  const adminNavGroups = [
+    { title: t("admin.groups.overview"), items: [["/admin", t("admin.overviewNav")]] },
+    {
+      title: t("admin.groups.users"),
+      items: [
+        ["/admin/kullanicilar", t("admin.usersTitle", { count: filteredUsers.length })],
+        ...(isSuperAdmin ? [["/admin/danisanlar", t("admin.clientsNav")]] : []),
+        ["/admin/kredi", t("admin.grantLabel")]
+      ]
+    },
+    {
+      title: t("admin.groups.tests"),
+      items: [
+        ["/admin/testler", t("admin.sessionsTitle", { count: filteredSessions.length })],
+        ["/admin/davetler", t("admin.invitesNav")],
+        ["/admin/4-temel-analiz", t("admin.fourCore.nav")],
+        ["/admin/algoritma-dogrulama", t("admin.algorithmAuditNav")]
+      ]
+    },
+    {
+      title: t("admin.groups.sales"),
+      items: [
+        ["/admin/satin-almalar", t("admin.purchasesTitle", { count: purchases.length })],
+        ["/admin/uzman-satin-almalar", t("admin.specialistPurchasesTitle", { count: packPurchases.length })],
+        ...(isSuperAdmin ? [["/admin/promosyon", t("admin.promoTitle", { count: promoCodes.length })]] : [])
+      ]
+    },
+    {
+      title: t("admin.groups.requests"),
+      items: [
+        ["/admin/kurumsal", t("admin.applicationsTitle", { count: applications.length })],
+        ["/admin/uzman", t("admin.specialistApplicationsTitle", { count: specialistApplications.length })],
+        ["/admin/iletisim", t("admin.contactMessagesTitle", { count: contactMessages.length })]
+      ]
+    }
+  ];
+  const adminTiles = [
+    ["/admin/kullanicilar", t("admin.tiles.users"), filteredUsers.length],
+    ["/admin/testler", t("admin.tiles.tests"), filteredSessions.length],
+    ["/admin/satin-almalar", t("admin.tiles.purchases"), purchases.length],
+    ["/admin/uzman-satin-almalar", t("admin.tiles.specialistPurchases"), packPurchases.length],
+    ["/admin/uzman", t("admin.tiles.specialistApplications"), specialistApplications.length],
+    ["/admin/kurumsal", t("admin.tiles.applications"), applications.length],
+    ["/admin/iletisim", t("admin.tiles.messages"), contactMessages.length]
+  ];
+
   return (
     <Page wide>
+     <div className="fp-admin-layout">
+      <nav className="fp-admin-side" aria-label={t("admin.title")}>
+        <p className="fp-admin-side-title">{t("admin.title")}</p>
+        {adminNavGroups.map((g) => (
+          <div key={g.title} className="fp-admin-side-group">
+            <p className="fp-admin-side-group-title">{g.title}</p>
+            {g.items.map(([to, label]) => (
+              <Link key={to} to={to} className={`fp-admin-side-link${section === to ? " is-active" : ""}`} aria-current={section === to ? "page" : undefined}>
+                {label}
+              </Link>
+            ))}
+          </div>
+        ))}
+      </nav>
+      <div className="fp-admin-main">
       {section === "/admin" ? (
         <Card>
           <CardHeader title={t("admin.title")} description={t("admin.description")} />
-          <nav className="fp-admin-menu" aria-label={t("admin.title")}>
-            <Link to="/admin/kredi">{t("admin.grantLabel")}</Link>
-            <Link to="/admin/satin-almalar">{t("admin.purchasesTitle", { count: purchases.length })}</Link>
-            <Link to="/admin/uzman-satin-almalar">{t("admin.specialistPurchasesTitle", { count: packPurchases.length })}</Link>
-            <Link to="/admin/kurumsal">{t("admin.applicationsTitle", { count: applications.length })}</Link>
-            <Link to="/admin/uzman">{t("admin.specialistApplicationsTitle", { count: specialistApplications.length })}</Link>
-            <Link to="/admin/iletisim">{t("admin.contactMessagesTitle", { count: contactMessages.length })}</Link>
-            <Link to="/admin/kullanicilar">{t("admin.usersTitle", { count: filteredUsers.length })}</Link>
-            <Link to="/admin/davetler">{t("admin.invitesNav")}</Link>
-            <Link to="/admin/testler">{t("admin.sessionsTitle", { count: filteredSessions.length })}</Link>
-            <Link to="/admin/4-temel-analiz">{t("admin.fourCore.nav")}</Link>
-            <Link to="/admin/algoritma-dogrulama">{t("admin.algorithmAuditNav")}</Link>
-            {isSuperAdmin ? (
-              <>
-                <Link to="/admin/danisanlar">{t("admin.clientsNav")}</Link>
-                <Link to="/admin/promosyon">{t("admin.promoTitle", { count: promoCodes.length })}</Link>
-              </>
-            ) : null}
-          </nav>
+          <div className="fp-spec-tiles fp-admin-tiles">
+            {adminTiles.map(([to, label, value]) => (
+              <Link key={to} to={to} className="fp-spec-tile">
+                <span className="fp-userpanel-stat-label">{label}</span>
+                <strong className="fp-userpanel-stat-value">{value}</strong>
+                <span className="fp-userpanel-stat-sub">{t("admin.tiles.open")} →</span>
+              </Link>
+            ))}
+          </div>
         </Card>
-      ) : (
-        <Link to="/admin" className="fp-back-link">
-          ← {t("admin.title")}
-        </Link>
-      )}
+      ) : null}
       {msg && (
         <Alert
           variant={/eklendi|güncellendi|kaydedildi|silindi|added|updated|saved|deleted/i.test(msg) ? "success" : "info"}
@@ -1684,6 +1732,8 @@ export default function AdminPage() {
       )}
       </>
       )}
+      </div>
+     </div>
     </Page>
   );
 }
