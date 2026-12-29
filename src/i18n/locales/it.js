@@ -689,7 +689,8 @@ export const it = {
   profiles: {
     child: "Bambino (6–12)",
     teen: "Adolescente (13–17)",
-    adult: "Adulto (18+)"
+    adult: "Adulto (18+)",
+    recovered: "Sconosciuto (recuperato)"
   },
   roles: {
     super_admin: "Super Admin",

@@ -14,6 +14,7 @@ import {
 import { downloadPdfFromUrl } from "../lib/triggerBlobDownload.js";
 import { deliverSessionReport, formatReportEmailStatus, sendSessionReportEmail } from "../services/emailReport.js";
 import { getProfileForSession } from "../profiles.js";
+import { isRecoveredSession, openRecoveredSessionPdf } from "../lib/adminSessionPdf.js";
 import { includesText, inDateRange } from "../lib/listFilters.js";
 import { isStaleChunkError, reloadStaleChunk } from "../lib/reloadStaleChunk.js";
 import { RecordFilters } from "../components/RecordFilters.jsx";
@@ -94,6 +95,10 @@ export default function DashboardPage() {
     setPdfBusy(`${session.id}-test`);
     setMsg("");
     try {
+      if (isRecoveredSession(session)) {
+        await openRecoveredSessionPdf(session);
+        return;
+      }
       // Kullanıcıya her zaman güncel V4 (eski storage V1 PDF’leri sunulmaz)
       const detail = await fetchSessionDetail(session.id);
       const timeline = await fetchAdminPressTimeline(session.id).catch(() => []);
@@ -472,7 +477,7 @@ export default function DashboardPage() {
                         resolveReportEmailFallback(s, clients, invites)
                       )}
                     </span>
-                    {s.pdf_path ? (
+                    {s.pdf_path && !isRecoveredSession(s) ? (
                       <Button
                         variant="secondary"
                         size="sm"

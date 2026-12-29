@@ -691,7 +691,8 @@ export const tr = {
   profiles: {
     child: "Çocuk (6–12)",
     teen: "Ergen (13–17)",
-    adult: "Yetişkin (18+)"
+    adult: "Yetişkin (18+)",
+    recovered: "Bilinmiyor (kurtarılan)"
   },
   roles: {
     super_admin: "Super Admin",

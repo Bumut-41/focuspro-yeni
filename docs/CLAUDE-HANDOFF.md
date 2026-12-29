@@ -507,3 +507,12 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 
 - `AdminPage`: solda gruplu, yapışkan menü (Genel · Kullanıcılar · Testler · Satışlar · Başvurular ve mesajlar), her alt sayfada görünür; 4 Temel Analiz / Algoritma doğrulama menüde yok (adresle açılır);
   `/admin` = tıklanabilir sayı kutuları. Dar ekranda menü üstte yatay kayar. Bölüm adresleri ve içerikleri aynı.
+
+## 29.12.2026 — Kurtarılan raporlar (Enver Bayatlı silme olayı)
+
+- 28.12'de Enver Bayatlı hesabındaki TÜM testler (48 gerçek davet testi dahil) yanlışlıkla silindi; Free plan → yedek yok.
+- Saklı PDF'ler (reports/385a4272…/) `supabase/recover-enver-reports-to-baris.sql` ile Barış Umut UZMAN hesabına
+  (bd532a77…) "Kurtarılan rapor — tarih" olarak bağlandı: aynı test kimliği, `profile_key = 'recovered'`, `metrics.recovered = true`,
+  logs boş. Yeni storage politikası `reports_session_owner_select` (kayıt sahibi pdf_path'i okuyabilir).
+- Kod: `isRecoveredSession` → rapor yeniden üretilmez, saklı PDF açılır (dashboard + admin indirmeleri); e-posta düğmesi gizli.
+- DERS: silme SQL'i davet testlerini asla kapsamamalı; silmeden önce satırları kullanıcıyla tek tek doğrula.
