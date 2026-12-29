@@ -172,6 +172,20 @@ export const en = {
     myPurchasesEmpty: "No purchases yet.",
     myPurchasesFailed: "Could not load your purchases.",
     historyTitle: "Your past tests ({{count}})",
+    tabs: {
+      overview: "Overview",
+      clients: "My clients",
+      invites: "Test invitations",
+      tests: "Client tests",
+      purchases: "My purchases"
+    },
+    tiles: {
+      clients: "Add, edit, send a test",
+      invites: "pending · send and track invitations",
+      tests: "Create and send reports",
+      creditsTitle: "Test credits",
+      purchases: "Purchases and invoices"
+    },
     historyTitleClients: "Client tests ({{count}})",
     historyDesc: "Participant test report PDF — view from the dashboard.",
     historyDescClients:

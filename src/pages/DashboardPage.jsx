@@ -46,6 +46,8 @@ function resolveReportEmailFallback(session, clients, invites) {
   return client?.email || null;
 }
 
+const SPEC_TABS = ["genel", "danisanlar", "davetler", "testler", "satin-almalar"];
+
 export default function DashboardPage() {
   const { profile, isAdmin, isPsychologist, credits } = useAuth();
   const { t, locale, dateLocale } = useLocale();
@@ -56,6 +58,20 @@ export default function DashboardPage() {
   const [msg, setMsg] = useState("");
   const [pdfBusy, setPdfBusy] = useState(null);
   const [testQuery, setTestQuery] = useState("");
+  /* Uzman paneli alt menüsü (29.12.2026): bölümler alt alta değil, sekme sekme. #adres ile hatırlanır. */
+  const [specTab, setSpecTabState] = useState(() => {
+    const h = typeof window !== "undefined" ? window.location.hash.replace("#", "") : "";
+    return SPEC_TABS.includes(h) ? h : "genel";
+  });
+  const setSpecTab = useCallback((key) => {
+    setSpecTabState(key);
+    try {
+      window.history.replaceState(null, "", `#${key}`);
+    } catch {
+      /* yok say */
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
   const [testProfile, setTestProfile] = useState("");
   const [testFrom, setTestFrom] = useState("");
   const [testTo, setTestTo] = useState("");
@@ -306,14 +322,53 @@ export default function DashboardPage() {
             {msg}
           </Alert>
         )}
+        {isPsychologist && (
+          <div className="fp-userpanel-tabs fp-spec-tabs" role="tablist">
+            {[
+              ["genel", t("dashboard.tabs.overview")],
+              ["danisanlar", `${t("dashboard.tabs.clients")} (${clients.length})`],
+              ["davetler", `${t("dashboard.tabs.invites")} (${invites.length})`],
+              ["testler", `${t("dashboard.tabs.tests")} (${sessions.length})`],
+              ["satin-almalar", t("dashboard.tabs.purchases")]
+            ].map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={specTab === key}
+                className={`fp-userpanel-tab${specTab === key ? " is-active" : ""}`}
+                onClick={() => setSpecTab(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </Card>
 
-      {(profile?.role === "individual" || profile?.role === "psychologist") && <MyPurchasesPanel />}
+      {isPsychologist && specTab === "genel" && (
+        <div className="fp-spec-tiles">
+          {[
+            ["danisanlar", t("dashboard.tabs.clients"), clients.length, t("dashboard.tiles.clients")],
+            ["davetler", t("dashboard.tabs.invites"), invites.filter((i) => i.status === "pending").length, t("dashboard.tiles.invites")],
+            ["testler", t("dashboard.tabs.tests"), sessions.length, t("dashboard.tiles.tests")],
+            ["satin-almalar", t("dashboard.tiles.creditsTitle"), credits, t("dashboard.tiles.purchases")]
+          ].map(([key, title, value, desc]) => (
+            <button key={key} type="button" className="fp-spec-tile" onClick={() => setSpecTab(key)}>
+              <span className="fp-userpanel-stat-label">{title}</span>
+              <strong className="fp-userpanel-stat-value">{value}</strong>
+              <span className="fp-userpanel-stat-sub">{desc} →</span>
+            </button>
+          ))}
+        </div>
+      )}
 
-      {isPsychologist && <SpecialistClientsPanel />}
-      {isPsychologist && <PsychologistInvitesPanel />}
+      {(profile?.role === "individual" || (profile?.role === "psychologist" && specTab === "satin-almalar")) && <MyPurchasesPanel />}
 
-      {canViewSessions && (
+      {isPsychologist && specTab === "danisanlar" && <SpecialistClientsPanel />}
+      {isPsychologist && specTab === "davetler" && <PsychologistInvitesPanel />}
+
+      {canViewSessions && (!isPsychologist || specTab === "testler") && (
       <Card>
         <CardHeader
           title={

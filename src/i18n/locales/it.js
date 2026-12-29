@@ -173,6 +173,20 @@ export const it = {
     myPurchasesEmpty: "Nessun acquisto.",
     myPurchasesFailed: "Impossibile leggere gli acquisti.",
     historyTitle: "I tuoi test precedenti ({{count}})",
+    tabs: {
+      overview: "Panoramica",
+      clients: "I miei clienti",
+      invites: "Inviti al test",
+      tests: "Test dei clienti",
+      purchases: "I miei acquisti"
+    },
+    tiles: {
+      clients: "Aggiungi, modifica, invia un test",
+      invites: "in attesa · invia e segui gli inviti",
+      tests: "Crea e invia i report",
+      creditsTitle: "Crediti test",
+      purchases: "Acquisti e fatture"
+    },
     historyTitleClients: "Test dei clienti ({{count}})",
     historyDesc: "Report PDF del partecipante — visibile dal pannello.",
     historyDescClients:

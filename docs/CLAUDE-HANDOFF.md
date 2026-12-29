@@ -496,3 +496,9 @@ Her grup kendi V6 öncesi görünme süresine döndü:
   `get_active_invite_for_user` değişmedi (e-postadan otomatik bağlama yalnız bireysel).
 - `TestFlowPage`: uzmanda davet akışı yalnızca token (URL/depo) varken; bağlantısız /test = uzmanın kendi danışan testi.
 - `parseRpcError`: P0001 → mesajdaki kod da eşlenir (davet sayfasında ham kod görünmez).
+
+## 29.12.2026 — Uzman paneli alt menü
+
+- `DashboardPage` (yalnız psychologist): karşılama kartının altında sekmeler — Genel bakış · Danışanlarım · Test davetleri ·
+  Danışan testleri · Satın almalarım (`SPEC_TABS`, adres `#danisanlar` vb.). Genel bakışta tıklanabilir sayı kutuları.
+  Admin / bireysel görünümü değişmedi.

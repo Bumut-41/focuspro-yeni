@@ -172,6 +172,20 @@ export const tr = {
     myPurchasesEmpty: "Henüz satın alma kaydı yok.",
     myPurchasesFailed: "Satın alma bilgileri okunamadı.",
     historyTitle: "Geçmiş testleriniz ({{count}})",
+    tabs: {
+      overview: "Genel bakış",
+      clients: "Danışanlarım",
+      invites: "Test davetleri",
+      tests: "Danışan testleri",
+      purchases: "Satın almalarım"
+    },
+    tiles: {
+      clients: "Danışan ekle, düzenle, test gönder",
+      invites: "bekleyen davet · davet gönder ve takip et",
+      tests: "Raporları oluştur ve gönder",
+      creditsTitle: "Test hakkı",
+      purchases: "Satın almalar ve faturalar"
+    },
     historyTitleClients: "Danışan testleri ({{count}})",
     historyDesc: "Katılımcı test raporu PDF — panel üzerinden görüntülenir.",
     historyDescClients:
