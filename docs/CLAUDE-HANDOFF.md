@@ -505,5 +505,5 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 
 ## 29.12.2026 — Yönetim alt menü
 
-- `AdminPage`: solda gruplu, yapışkan menü (Genel · Kullanıcılar · Testler · Satışlar · Başvurular ve mesajlar), her alt sayfada görünür;
+- `AdminPage`: solda gruplu, yapışkan menü (Genel · Kullanıcılar · Testler · Satışlar · Başvurular ve mesajlar), her alt sayfada görünür; 4 Temel Analiz / Algoritma doğrulama menüde yok (adresle açılır);
   `/admin` = tıklanabilir sayı kutuları. Dar ekranda menü üstte yatay kayar. Bölüm adresleri ve içerikleri aynı.
