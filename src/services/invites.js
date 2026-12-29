@@ -312,8 +312,10 @@ export function inviteErrorMessage(code, t) {
 }
 
 export function parseRpcError(err, t) {
-  const code = err?.code || String(err?.message || "").match(/^([a-z_]+)/)?.[1];
-  if (code && t) {
+  // Postgres "raise exception 'kod'" → err.code = "P0001", asıl kod mesajda. İkisini de dene.
+  const candidates = [err?.code, String(err?.message || "").match(/^([a-z_]+)/)?.[1]].filter(Boolean);
+  for (const code of candidates) {
+    if (!t) break;
     const mapped = inviteErrorMessage(code, t);
     if (mapped && mapped !== code) {
       if (err?.detail) return `${mapped} (${String(err.detail).slice(0, 100)})`;
