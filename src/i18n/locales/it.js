@@ -262,7 +262,7 @@ export const it = {
     errAlreadyCompleted: "Questo link di invito è già stato usato. Invia di nuovo per assegnare un nuovo test alla stessa persona.",
     errCancelled: "L'invito è stato annullato.",
     errEmailMismatch: "L'e-mail di accesso non coincide con quella dell'invito.",
-    errIndividualOnly: "Questo invito può essere usato solo con un account individuale. Questa e-mail appartiene a un account specialista; chiedi allo specialista di inviare l'invito all'e-mail del tuo account individuale.",
+    errIndividualOnly: "Questo invito non può essere usato con un account amministratore. Accedi con il tuo account individuale o specialista.",
     errTaken: "Questo invito è assegnato a un altro utente.",
     errNoCredits: "Crediti test insufficienti.",
     errInvalidEmail: "Inserisci un'e-mail valida.",

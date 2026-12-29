@@ -261,7 +261,7 @@ export const tr = {
     errAlreadyCompleted: "Bu davet bağlantısı kullanılmış. Aynı kişiye yeni bir test atamak için yeniden gönderin.",
     errCancelled: "Davet iptal edilmiş.",
     errEmailMismatch: "Giriş yaptığınız e-posta davet adresiyle eşleşmiyor.",
-    errIndividualOnly: "Bu davet yalnızca bireysel hesapla kullanılabilir. Bu e-posta adresi bir uzman hesabına ait; uzmanınızdan daveti bireysel hesabınızın e-posta adresine göndermesini isteyin.",
+    errIndividualOnly: "Bu davet yönetici hesabıyla kullanılamaz. Lütfen bireysel ya da uzman hesabınızla giriş yapın.",
     errTaken: "Bu davet başka bir kullanıcıya atanmış.",
     errNoCredits: "Yeterli test krediniz yok.",
     errInvalidEmail: "Geçerli bir e-posta girin.",

@@ -134,8 +134,10 @@ export default function TestFlowPage() {
           // Token olmasa bile e-postadaki bekleyen daveti bağlar (SQL fix-invite-claim-by-email)
           const active = await getActiveInviteForUser().catch(() => null);
           if (cancelled) return;
-          const resolvedId =
-            acceptedInviteId || (active?.id && !active.completed ? active.id : null);
+          // Uzman hesabı: davet testi YALNIZCA davet bağlantısıyla (token) başlar. Bağlantısız açılan /test,
+          // uzmanın kendi danışan testidir — kabul edilmiş ama bitmemiş bir davet ona karışmasın.
+          const activeOk = active?.id && !active.completed && (!isPsychologist || Boolean(token));
+          const resolvedId = acceptedInviteId || (activeOk ? active.id : null);
           if (resolvedId) {
             setInviteId(resolvedId);
             setIsInviteFlow(true);
@@ -153,7 +155,7 @@ export default function TestFlowPage() {
     return () => {
       cancelled = true;
     };
-  }, [searchParams, t]);
+  }, [searchParams, t, isPsychologist]);
 
   useEffect(() => {
     if (!isPsychologist) return;

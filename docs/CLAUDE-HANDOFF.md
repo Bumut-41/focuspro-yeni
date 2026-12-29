@@ -489,3 +489,10 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 - Servisler (`fetchMySessions`, `fetchMyClients`, `fetchMyInvites`, satın almalar, `fetchMyTestSessions`) görüntülemede
   `admin_view_user` kopyasından okur. `/test` görüntülemede kapalı. Üstte `ViewAsBar` (Yönetici bilgisi + Kapat).
 - `admin_view_user` → `sessions` (panel sütunları; hedefin gerçekten görebildiği satırlar, pg_policies'e göre). SQL YENİDEN çalıştırılmalı.
+
+## 29.12.2026 — Uzman da davetle test çözebilir
+
+- `supabase/invite-allow-specialist.sql`: `accept_test_invite` artık individual + psychologist kabul eder (admin hayır).
+  `get_active_invite_for_user` değişmedi (e-postadan otomatik bağlama yalnız bireysel).
+- `TestFlowPage`: uzmanda davet akışı yalnızca token (URL/depo) varken; bağlantısız /test = uzmanın kendi danışan testi.
+- `parseRpcError`: P0001 → mesajdaki kod da eşlenir (davet sayfasında ham kod görünmez).

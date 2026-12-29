@@ -261,7 +261,7 @@ export const en = {
     errAlreadyCompleted: "This invitation link has been used. Send again to assign a new test to the same person.",
     errCancelled: "Invitation was cancelled.",
     errEmailMismatch: "Your sign-in email does not match the invitation.",
-    errIndividualOnly: "This invitation can only be used with an individual account. This e-mail belongs to a specialist account; ask your specialist to send the invitation to your individual account's e-mail.",
+    errIndividualOnly: "This invitation cannot be used with an admin account. Please sign in with your individual or specialist account.",
     errTaken: "This invitation is assigned to another user.",
     errNoCredits: "Not enough test credits.",
     errInvalidEmail: "Enter a valid email address.",
