@@ -7,7 +7,8 @@ import { useLocale } from "../i18n/LocaleContext.jsx";
  * sunucuda TURNSTILE_SECRET_KEY de yoksa doğrulama atlanır (kurulum geçişi).
  * Normal kullanıcı çoğu zaman hiçbir şey görmez; şüpheli durumda küçük bir kutu çıkar.
  */
-export const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
+// Site anahtarı herkese açıktır (gizli değildir). Gizli anahtar yalnızca Supabase secret TURNSTILE_SECRET_KEY.
+export const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "0x4AAAAAAHJVIqPm_e-Ga_BG";
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 let scriptPromise = null;
