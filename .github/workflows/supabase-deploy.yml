@@ -91,7 +91,7 @@ jobs:
         run: |
           # Yeni CLI: link şifre almaz; db push bağlı projeye --remote ile gider, şifreyi SUPABASE_DB_PASSWORD'den okur.
           source "$RUNNER_TEMP/sb.sh"; supabase link --project-ref "$PROJECT_REF"
-          source "$RUNNER_TEMP/sb.sh"; supabase db push --remote --include-all --password "$SUPABASE_DB_PASSWORD"
+          source "$RUNNER_TEMP/sb.sh"; supabase db push --remote --include-all --yes --password "$SUPABASE_DB_PASSWORD"
 
       - name: Fonksiyonları yayınla
         if: steps.changes.outputs.functions != ''

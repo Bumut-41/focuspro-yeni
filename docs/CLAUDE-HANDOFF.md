@@ -545,4 +545,4 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 - `.github/workflows/supabase-deploy.yml`: main'e push → değişen edge fonksiyonları `supabase functions deploy` (register-account `--no-verify-jwt`),
   yeni `supabase/migrations/*.sql` → `supabase db push`. Elle çalıştırma: Actions → "Supabase yayını" → Run workflow.
 - Secrets (GitHub): SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD. Yayındaki 4 fonksiyon repo ile birebir aynı (30.12 kontrol edildi).
-- KURAL: Yeni DB değişikliği = yeni migration dosyası (`supabase/migrations/README.md`). Supabase panelinden elle SQL artık istisna.
+- KURAL: Yeni DB değişikliği = yeni migration dosyası (`docs/MIGRATIONS.md`). Supabase panelinden elle SQL artık istisna.
