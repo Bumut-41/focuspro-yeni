@@ -28,6 +28,13 @@ import {
   AUDIO_CHECK_SOUND
 } from "../copy/testInstructions.js";
 
+// Dile göre zorunlu tanıtım videosu (yoksa eski 30 sn yönergesi gösterilir).
+const INTRO_VIDEO_BY_LOCALE = {
+  tr: "/video/focusprolab-tanitim.mp4",
+  en: "/video/focusprolab-tanitim-en.mp4",
+  it: "/video/focusprolab-tanitim-it.mp4"
+};
+
 export default function TestFlowPage() {
   const { refreshProfile, user, isPsychologist, credits, profile: account } = useAuth();
   const { t, strings, locale } = useLocale();
@@ -431,10 +438,10 @@ export default function TestFlowPage() {
     }
     window.setTimeout(() => {
       setAudioVerified(true);
-      // 30.12.2026: Türkçede "30 saniyelik deneme yönergesi" yerine ZORUNLU tanıtım videosu; video bitince alıştırma başlar.
+      // 30.12.2026: TR/EN/IT'de "30 saniyelik deneme yönergesi" yerine ZORUNLU tanıtım videosu; video bitince alıştırma başlar.
       introWatchedRef.current = 0;
       setIntroVideoEnded(false);
-      setStep(locale === "tr" ? "introVideo" : "guide");
+      setStep(INTRO_VIDEO_BY_LOCALE[locale] ? "introVideo" : "guide");
       setAudioCelebrating(false);
       audioDoneLock.current = false;
     }, 950);
@@ -797,7 +804,8 @@ export default function TestFlowPage() {
           <h2 className="test-intro-video-title">{t("test.introVideo.title")}</h2>
           <video
             className="test-intro-video"
-            src="/video/focusprolab-tanitim.mp4"
+            src={INTRO_VIDEO_BY_LOCALE[locale]}
+            key={locale}
             controls
             controlsList="nodownload noplaybackrate"
             disablePictureInPicture
