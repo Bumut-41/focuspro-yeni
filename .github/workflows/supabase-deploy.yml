@@ -41,9 +41,15 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: supabase/setup-cli@v1
+      # Supabase CLI npm üzerinden (setup-cli "latest" çözümü GitHub API sınırına takılabiliyor).
+      - uses: actions/setup-node@v4
         with:
-          version: latest
+          node-version: 22
+
+      - name: Supabase CLI
+        run: |
+          echo 'supabase() { npx --yes supabase@latest "$@"; }' > "$RUNNER_TEMP/sb.sh"
+          npx --yes supabase@latest --version
 
       - name: Anahtarları kontrol et
         env:
@@ -83,8 +89,8 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
-          supabase db push --password "$SUPABASE_DB_PASSWORD" --include-all
+          source "$RUNNER_TEMP/sb.sh"; supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+          source "$RUNNER_TEMP/sb.sh"; supabase db push --password "$SUPABASE_DB_PASSWORD" --include-all
 
       - name: Fonksiyonları yayınla
         if: steps.changes.outputs.functions != ''
@@ -95,5 +101,5 @@ jobs:
             FLAGS=""
             for n in $NO_VERIFY_JWT; do [ "$f" = "$n" ] && FLAGS="--no-verify-jwt"; done
             echo "→ $f $FLAGS"
-            supabase functions deploy "$f" --project-ref "$PROJECT_REF" --use-api $FLAGS
+            source "$RUNNER_TEMP/sb.sh"; supabase functions deploy "$f" --project-ref "$PROJECT_REF" --use-api $FLAGS
           done
