@@ -539,3 +539,10 @@ Her grup kendi V6 öncesi görünme süresine döndü:
   `register-account` da jetonu doğrular. Sunucu gizli anahtarı: Supabase secret `TURNSTILE_SECRET_KEY` (yoksa doğrulama atlanır).
 - Sıra: (1) edge fonksiyonları yayınla, (2) site, (3) anahtarlar, (4) `supabase/public-forms-via-function.sql` (doğrudan insert kapat).
 - CSP'ye challenges.cloudflare.com eklendi (script/frame/connect).
+
+## 30.12.2026 — GitHub otomasyonu (Supabase)
+
+- `.github/workflows/supabase-deploy.yml`: main'e push → değişen edge fonksiyonları `supabase functions deploy` (register-account `--no-verify-jwt`),
+  yeni `supabase/migrations/*.sql` → `supabase db push`. Elle çalıştırma: Actions → "Supabase yayını" → Run workflow.
+- Secrets (GitHub): SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD. Yayındaki 4 fonksiyon repo ile birebir aynı (30.12 kontrol edildi).
+- KURAL: Yeni DB değişikliği = yeni migration dosyası (`supabase/migrations/README.md`). Supabase panelinden elle SQL artık istisna.

@@ -1,0 +1,99 @@
+# 30.12.2026 — Tek kumanda merkezi: main'e gelen değişiklikle Supabase'i otomatik günceller.
+#  - supabase/functions/<ad>/**  değiştiyse yalnızca o fonksiyon yayınlanır (_shared değişirse hepsi).
+#  - supabase/migrations/*.sql   değiştiyse yeni migration'lar veritabanına uygulanır (supabase db push).
+# Site (Vercel) zaten GitHub'dan otomatik yayınlanıyor; bu iş ona dokunmaz.
+# Gerekli GitHub gizli ayarları (Settings → Secrets and variables → Actions):
+#  SUPABASE_ACCESS_TOKEN  — supabase.com/dashboard/account/tokens
+#  SUPABASE_DB_PASSWORD   — Supabase → Project Settings → Database (veritabanı şifresi)
+name: Supabase yayını
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
+  workflow_dispatch:
+    inputs:
+      functions:
+        description: "Yayınlanacak fonksiyonlar (boşluklu liste, 'all' = hepsi, boş = yok)"
+        required: false
+        default: ""
+      migrations:
+        description: "Bekleyen migration'ları uygula"
+        type: boolean
+        default: false
+
+concurrency:
+  group: supabase-deploy
+  cancel-in-progress: false
+
+env:
+  PROJECT_REF: rcxruarimvwhbvoliexa
+  # JWT doğrulaması KAPALI olması gereken fonksiyonlar (giriş yapmamış kullanıcı çağırır).
+  NO_VERIFY_JWT: "register-account"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Anahtarları kontrol et
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::SUPABASE_ACCESS_TOKEN GitHub gizli ayarlarında yok"; exit 1; }
+          [ -n "$SUPABASE_DB_PASSWORD" ] || echo "::warning::SUPABASE_DB_PASSWORD yok — migration adımı çalışamaz"
+
+      - name: Neyin değiştiğini bul
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            FUNCS="${{ inputs.functions }}"
+            if [ "$FUNCS" = "all" ]; then FUNCS=$(ls -d supabase/functions/*/ | xargs -n1 basename | grep -v '^_'); fi
+            MIG="${{ inputs.migrations }}"
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then BEFORE="HEAD~1"; fi
+            CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}")
+            if echo "$CHANGED" | grep -q '^supabase/functions/_shared/'; then
+              FUNCS=$(ls -d supabase/functions/*/ | xargs -n1 basename | grep -v '^_')
+            else
+              FUNCS=$(echo "$CHANGED" | grep '^supabase/functions/' | cut -d/ -f3 | grep -v '^_' | sort -u)
+            fi
+            if echo "$CHANGED" | grep -q '^supabase/migrations/.*\.sql$'; then MIG=true; else MIG=false; fi
+          fi
+          # Silinmiş klasörleri atla
+          EXIST=""; for f in $FUNCS; do [ -f "supabase/functions/$f/index.ts" ] && EXIST="$EXIST $f"; done
+          echo "functions=$(echo $EXIST | xargs)" >> "$GITHUB_OUTPUT"
+          echo "migrations=$MIG" >> "$GITHUB_OUTPUT"
+          echo "Fonksiyonlar: ${EXIST:-yok} | Migration: $MIG"
+
+      - name: Migration'ları uygula
+        if: steps.changes.outputs.migrations == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+          supabase db push --password "$SUPABASE_DB_PASSWORD" --include-all
+
+      - name: Fonksiyonları yayınla
+        if: steps.changes.outputs.functions != ''
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          for f in ${{ steps.changes.outputs.functions }}; do
+            FLAGS=""
+            for n in $NO_VERIFY_JWT; do [ "$f" = "$n" ] && FLAGS="--no-verify-jwt"; done
+            echo "→ $f $FLAGS"
+            supabase functions deploy "$f" --project-ref "$PROJECT_REF" --use-api $FLAGS
+          done
