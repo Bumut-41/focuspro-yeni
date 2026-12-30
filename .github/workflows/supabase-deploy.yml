@@ -102,5 +102,5 @@ jobs:
             FLAGS=""
             for n in $NO_VERIFY_JWT; do [ "$f" = "$n" ] && FLAGS="--no-verify-jwt"; done
             echo "→ $f $FLAGS"
-            source "$RUNNER_TEMP/sb.sh"; supabase functions deploy "$f" --project-ref "$PROJECT_REF" --use-api $FLAGS
+            source "$RUNNER_TEMP/sb.sh"; supabase functions deploy "$f" --project-ref "$PROJECT_REF" --use-api --yes $FLAGS
           done
