@@ -2610,3 +2610,27 @@ a.fp-spec-tile {
     white-space: nowrap;
   }
 }
+
+/* Test öncesi tanıtım videosu (30.12.2026) */
+.test-intro-video-card {
+  max-width: 880px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+.test-intro-video-title {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+.test-intro-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0f172a;
+  border-radius: 12px;
+}
+.test-intro-video-actions {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+}

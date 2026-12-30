@@ -368,6 +368,11 @@ export const tr = {
       "Ses duyulamadıysa sesi açın veya kulaklığı kontrol edin. Test sesi tekrar çalınıyor…",
     practiceBanner: "Deneme — 30 sn (tüm bölümler, kayıt yok)",
     startTest: "Teste başla",
+    introVideo: {
+      title: "Teste başlamadan önce kısa tanıtım videosunu izleyin",
+      skip: "Videoyu geç",
+      continue: "Devam et"
+    },
     prep: {
       continue: "Devam et",
       paragraphs: [

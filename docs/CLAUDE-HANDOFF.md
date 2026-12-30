@@ -516,3 +516,8 @@ Her grup kendi V6 öncesi görünme süresine döndü:
   logs boş. Yeni storage politikası `reports_session_owner_select` (kayıt sahibi pdf_path'i okuyabilir).
 - Kod: `isRecoveredSession` → rapor yeniden üretilmez, saklı PDF açılır (dashboard + admin indirmeleri); e-posta düğmesi gizli.
 - DERS: silme SQL'i davet testlerini asla kapsamamalı; silmeden önce satırları kullanıcıyla tek tek doğrula.
+
+## 30.12.2026 — Tanıtım videosu
+
+- `public/video/focusprolab-tanitim.mp4` (85 sn, 2,9 MB, faststart). `TestFlowPage`: form → `introVideo` → prep (yönergeler) …
+  Yalnızca `locale === "tr"` (video Türkçe); diğer dillerde atlanır. "Videoyu geç" her an; bitince "Devam et". Pratik ve puanlama etkilenmez.

@@ -38,6 +38,7 @@ export default function TestFlowPage() {
     ? { ...strings.test.instructions, ...strings.test.instructionsTouch }
     : strings.test.instructions;
   const [step, setStep] = useState("form");
+  const [introVideoEnded, setIntroVideoEnded] = useState(false);
   const [name, setName] = useState("");
   const [birth, setBirth] = useState("");
   const [gender, setGender] = useState("");
@@ -463,7 +464,8 @@ export default function TestFlowPage() {
       audioRef.current.pause();
       audioRef.current = null;
     }
-    setStep("prep");
+    // 30.12.2026: Yönergelerden önce tanıtım videosu (yalnızca Türkçe arayüzde; video Türkçe).
+    setStep(locale === "tr" ? "introVideo" : "prep");
   }
 
   function submitForm(e) {
@@ -782,6 +784,26 @@ export default function TestFlowPage() {
             </Button>
           </Card>
         </Page>
+      )}
+
+      {step === "introVideo" && (
+        <div className="test-brief-card test-intro-video-card">
+          <h2 className="test-intro-video-title">{t("test.introVideo.title")}</h2>
+          <video
+            className="test-intro-video"
+            src="/video/focusprolab-tanitim.mp4"
+            controls
+            autoPlay
+            playsInline
+            preload="auto"
+            onEnded={() => setIntroVideoEnded(true)}
+          />
+          <div className="test-intro-video-actions">
+            <button type="button" className="test-brief-start" onClick={() => setStep("prep")}>
+              {introVideoEnded ? t("test.introVideo.continue") : t("test.introVideo.skip")}
+            </button>
+          </div>
+        </div>
       )}
 
       {step === "prep" && (

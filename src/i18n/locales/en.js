@@ -367,6 +367,11 @@ export const en = {
     audioRetry: "If you did not hear it, turn up volume or check headphones. Playing test sound again…",
     practiceBanner: "Practice — 30 sec (all sections, not recorded)",
     startTest: "Start test",
+    introVideo: {
+      title: "Watch the short introduction video before you start",
+      skip: "Skip video",
+      continue: "Continue"
+    },
     prep: {
       continue: "Continue",
       paragraphs: [

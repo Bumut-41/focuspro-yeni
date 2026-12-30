@@ -368,6 +368,11 @@ export const it = {
     audioRetry: "Se non lo hai sentito, alza il volume o controlla le cuffie. Il suono di prova viene ripetuto…",
     practiceBanner: "Prova — 30 sec (tutte le sezioni, non registrata)",
     startTest: "Inizia il test",
+    introVideo: {
+      title: "Guarda il breve video introduttivo prima di iniziare",
+      skip: "Salta il video",
+      continue: "Continua"
+    },
     prep: {
       continue: "Continua",
       paragraphs: [
