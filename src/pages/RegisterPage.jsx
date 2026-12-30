@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useLocale } from "../i18n/LocaleContext.jsx";
+import { TurnstileBox, captchaReady } from "../components/TurnstileBox.jsx";
 import { supabase } from "../lib/supabase.js";
 import { ageFromBirthDate } from "../profiles.js";
 import { getStoredInviteToken, setStoredInviteToken } from "../lib/inviteStorage.js";
@@ -14,6 +15,8 @@ import { Alert, Button, Card, Field, Input, Page, Select } from "../components/u
 export default function RegisterPage() {
   const { user, isSupabaseReady, needsProfileCompletion } = useAuth();
   const { t } = useLocale();
+  const [captchaToken, setCaptchaToken] = useState("");
+  const captchaRef = useRef(null);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const inviteToken = searchParams.get("davet") || getStoredInviteToken();
@@ -78,6 +81,10 @@ export default function RegisterPage() {
       setMsg(t("auth.passwordMin"));
       return;
     }
+    if (!captchaReady(captchaToken)) {
+      setMsg("Robot kontrolü tamamlanıyor, lütfen birkaç saniye sonra tekrar deneyin.");
+      return;
+    }
     setBusy(true);
     try {
       // Onay maili göndermeden kayıt (Supabase built-in SMTP saatlik limitine takılmaz).
@@ -87,9 +94,11 @@ export default function RegisterPage() {
           password,
           fullName: fullName.trim(),
           birthDate: birth,
-          role: isInviteRegister ? "individual" : role
+          role: isInviteRegister ? "individual" : role,
+          turnstileToken: captchaToken
         }
       });
+      captchaRef.current?.reset();
 
       if (fnError) {
         setMsg(authErrorMessage(fnError, t));
@@ -173,6 +182,7 @@ export default function RegisterPage() {
           <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="new-password" />
         </Field>
         {msgVariant && <Alert variant={msgVariant}>{msg}</Alert>}
+        <TurnstileBox ref={captchaRef} onToken={setCaptchaToken} action="register" />
         <Button type="submit" variant="primary" className="fp-btn--block" disabled={busy} style={{ marginTop: 20 }}>
           {busy ? t("common.wait") : t("auth.registerBtn")}
         </Button>

@@ -531,3 +531,11 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 - `vercel.json`: Content-Security-Policy + COOP. `npm audit fix` (react-router).
 - AÇIK KONULAR: satın alma RPC'leri ödeme doğrulamadan kredi veriyor (ödeme altyapısı yok); register-account e-posta onayı
   olmadan hesap açıyor (email_confirm: true) ve CAPTCHA yok; iletişim/başvuru formları anonim (spam) — CAPTCHA önerilir.
+
+## 30.12.2026 — Robot koruması (Cloudflare Turnstile)
+
+- `src/components/TurnstileBox.jsx` (görünmez; `VITE_TURNSTILE_SITE_KEY` yoksa hiçbir şey yapmaz) — kayıt, iletişim, kurumsal başvuru, uzman başvurusu.
+- Formlar artık `submit-public-form` edge fonksiyonuna gider (jeton doğrulama + alan beyaz listesi + service role insert).
+  `register-account` da jetonu doğrular. Sunucu gizli anahtarı: Supabase secret `TURNSTILE_SECRET_KEY` (yoksa doğrulama atlanır).
+- Sıra: (1) edge fonksiyonları yayınla, (2) site, (3) anahtarlar, (4) `supabase/public-forms-via-function.sql` (doğrudan insert kapat).
+- CSP'ye challenges.cloudflare.com eklendi (script/frame/connect).

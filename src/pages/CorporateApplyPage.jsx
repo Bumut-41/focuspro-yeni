@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLocale } from "../i18n/LocaleContext.jsx";
+import { TurnstileBox, captchaReady } from "../components/TurnstileBox.jsx";
 import { Button, Field, Input, Select } from "../components/ui.jsx";
 import { CORPORATE_COUNTRIES, citiesForCountry } from "../data/corporateLocations.js";
 import { supabase } from "../lib/supabase.js";
@@ -25,6 +26,8 @@ function digitsOnly(value) {
 
 export default function CorporateApplyPage() {
   const { strings, locale } = useLocale();
+  const [captchaToken, setCaptchaToken] = useState("");
+  const captchaRef = useRef(null);
   const regionNames = useMemo(() => {
     const tag = locale === "en" ? "en" : locale === "it" ? "it" : "tr";
     try {
@@ -80,8 +83,13 @@ export default function CorporateApplyPage() {
       return;
     }
 
+    if (!captchaReady(captchaToken)) {
+      setError(page.captchaWait ?? "Robot kontrolü tamamlanıyor, lütfen birkaç saniye sonra tekrar deneyin.");
+      return;
+    }
     setSending(true);
-    const { error: insertError } = await supabase.from("corporate_applications").insert({
+    const { data: fnData, error: insertError } = await supabase.functions.invoke("submit-public-form", {
+      body: { kind: "corporate", turnstileToken: captchaToken, data: {
       organization_name: form.organization.trim(),
       contact_name: form.contact.trim(),
       role: form.role.trim(),
@@ -93,10 +101,12 @@ export default function CorporateApplyPage() {
       expert_count: Number(form.experts),
       monthly_clients: Number(form.clients),
       message: form.message.trim()
+    } }
     });
     setSending(false);
 
-    if (insertError) {
+    if (insertError || fnData?.error) {
+      captchaRef.current?.reset();
       setError(page.saveError);
       return;
     }
@@ -253,6 +263,7 @@ export default function CorporateApplyPage() {
                 />
               </Field>
               {error && <p className="fp-corp-error">{error}</p>}
+              <TurnstileBox ref={captchaRef} onToken={setCaptchaToken} action="corporateapply" />
               <Button type="submit" size="lg" className="fp-mkt-btn-teal fp-detail-cta" disabled={sending}>
                 {page.submit}
               </Button>

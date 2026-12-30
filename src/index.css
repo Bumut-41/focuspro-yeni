@@ -2638,3 +2638,9 @@ a.fp-spec-tile {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* Robot kontrolü (Cloudflare Turnstile) — normalde görünmez */
+.fp-turnstile {
+  margin: 12px 0 4px;
+  min-height: 0;
+}

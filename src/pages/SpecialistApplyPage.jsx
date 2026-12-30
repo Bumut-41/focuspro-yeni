@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLocale } from "../i18n/LocaleContext.jsx";
+import { TurnstileBox, captchaReady } from "../components/TurnstileBox.jsx";
 import { Button, Field, Input } from "../components/ui.jsx";
 import { supabase } from "../lib/supabase.js";
 
@@ -70,6 +71,8 @@ function CheckGroup({ options, selected, onToggle }) {
 
 export default function SpecialistApplyPage() {
   const { strings, t } = useLocale();
+  const [captchaToken, setCaptchaToken] = useState("");
+  const captchaRef = useRef(null);
   const page = strings.home.marketing.specialist;
   const [form, setForm] = useState(EMPTY);
   const [diploma, setDiploma] = useState(null);
@@ -123,12 +126,17 @@ export default function SpecialistApplyPage() {
       return;
     }
 
+    if (!captchaReady(captchaToken)) {
+      setError(page.captchaWait ?? "Robot kontrolü tamamlanıyor, lütfen birkaç saniye sonra tekrar deneyin.");
+      return;
+    }
     setSending(true);
     try {
       const folder = crypto.randomUUID();
       const diplomaPath = await uploadDocument(diploma, folder, "diploma");
       const certificatePath = await uploadDocument(certificate, folder, "certificate");
-      const { error: insertError } = await supabase.from("specialist_applications").insert({
+      const { data: fnData, error: insertError } = await supabase.functions.invoke("submit-public-form", {
+        body: { kind: "specialist", turnstileToken: captchaToken, data: {
         full_name: form.name.trim(),
         email: form.email.trim(),
         phone: `+90${phone.replace(/^0/, "")}`,
@@ -150,11 +158,14 @@ export default function SpecialistApplyPage() {
         heard_from: form.heard,
         heard_other: form.heardOther.trim() || null,
         motivation: form.motivation.trim()
+      } }
       });
       if (insertError) throw insertError;
+      if (fnData?.error) throw new Error(fnData.error);
       setDone(true);
     } catch (submitError) {
       const message = String(submitError?.message || "");
+      captchaRef.current?.reset();
       setError(/mime|size|payload|file/i.test(message) ? page.fileInvalid : page.saveError);
     } finally {
       setSending(false);
@@ -338,6 +349,7 @@ export default function SpecialistApplyPage() {
               </div>
 
               {error && <p className="fp-corp-error">{error}</p>}
+              <TurnstileBox ref={captchaRef} onToken={setCaptchaToken} action="specialistapply" />
               <Button type="submit" size="lg" className="fp-mkt-btn-teal fp-detail-cta" disabled={sending}>
                 {sending ? t("common.wait") : page.submit}
               </Button>

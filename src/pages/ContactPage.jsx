@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLocale } from "../i18n/LocaleContext.jsx";
+import { TurnstileBox, captchaReady } from "../components/TurnstileBox.jsx";
 import { Button, Field, Input, Select } from "../components/ui.jsx";
 import { supabase } from "../lib/supabase.js";
 
@@ -17,6 +18,8 @@ const EMPTY = {
 
 export default function ContactPage() {
   const { strings, t } = useLocale();
+  const [captchaToken, setCaptchaToken] = useState("");
+  const captchaRef = useRef(null);
   const page = strings.home.marketing.contactPage;
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
@@ -43,8 +46,13 @@ export default function ContactPage() {
       return;
     }
 
+    if (!captchaReady(captchaToken)) {
+      setError(page.captchaWait ?? "Robot kontrolü tamamlanıyor, lütfen birkaç saniye sonra tekrar deneyin.");
+      return;
+    }
     setSending(true);
-    const { error: insertError } = await supabase.from("contact_messages").insert({
+    const { data: fnData, error: insertError } = await supabase.functions.invoke("submit-public-form", {
+      body: { kind: "contact", turnstileToken: captchaToken, data: {
       full_name: form.name.trim(),
       email: form.email.trim(),
       phone: form.phone.trim() || null,
@@ -53,10 +61,12 @@ export default function ContactPage() {
       location: form.location.trim() || null,
       subject: form.subject,
       message: form.message.trim()
+    } }
     });
     setSending(false);
 
-    if (insertError) {
+    if (insertError || fnData?.error) {
+      captchaRef.current?.reset();
       setError(page.saveError);
       return;
     }
@@ -155,6 +165,7 @@ export default function ContactPage() {
                 />
               </Field>
               {error && <p className="fp-corp-error">{error}</p>}
+              <TurnstileBox ref={captchaRef} onToken={setCaptchaToken} action="contact" />
               <Button type="submit" size="lg" className="fp-mkt-btn-teal fp-detail-cta" disabled={sending}>
                 {sending ? t("common.wait") : page.submit}
               </Button>
