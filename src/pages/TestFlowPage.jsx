@@ -86,13 +86,14 @@ export default function TestFlowPage() {
   const { setImmersive } = useTestChrome();
 
   useEffect(() => {
-    if (["form", "prep", "spaceCheck", "audioCheck", "guide"].includes(step)) {
+    if (["form", "prep", "spaceCheck", "audioCheck", "guide", "introVideo"].includes(step)) {
       setActiveTestProfile(getProfile(pkey, { age: Number(age) || null }));
     }
   }, [pkey, age, step]);
 
   const isImmersiveStep =
     step === "guide" ||
+    step === "introVideo" ||
     step === "spaceCheck" ||
     step === "audioCheck" ||
     step === "brief" ||
@@ -430,11 +431,14 @@ export default function TestFlowPage() {
     }
     window.setTimeout(() => {
       setAudioVerified(true);
-      setStep("guide");
+      // 30.12.2026: Türkçede "30 saniyelik deneme yönergesi" yerine ZORUNLU tanıtım videosu; video bitince alıştırma başlar.
+      introWatchedRef.current = 0;
+      setIntroVideoEnded(false);
+      setStep(locale === "tr" ? "introVideo" : "guide");
       setAudioCelebrating(false);
       audioDoneLock.current = false;
     }, 950);
-  }, [audioCelebrating]);
+  }, [audioCelebrating, locale]);
 
   function beginWithParticipant(nextName, nextBirth, nextGender, nextConsent) {
     const a = ageFromBirthDate(nextBirth);
@@ -467,9 +471,7 @@ export default function TestFlowPage() {
       audioRef.current = null;
     }
     // 30.12.2026: Yönergelerden önce tanıtım videosu (yalnızca Türkçe arayüzde; video Türkçe).
-    introWatchedRef.current = 0;
-    setIntroVideoEnded(false);
-    setStep(locale === "tr" ? "introVideo" : "prep");
+    setStep("prep");
   }
 
   function submitForm(e) {
@@ -668,7 +670,7 @@ export default function TestFlowPage() {
     <div
       className={
         isImmersiveStep
-          ? `test-flow test-flow--immersive${step === "guide" ? " test-flow--page" : ""}`
+          ? `test-flow test-flow--immersive${step === "guide" || step === "introVideo" ? " test-flow--page" : ""}`
           : "test-flow"
       }
       style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}
@@ -819,7 +821,7 @@ export default function TestFlowPage() {
             }}
           />
           <div className="test-intro-video-actions">
-            <button type="button" className="test-brief-start" disabled={!introVideoEnded} onClick={() => setStep("prep")}>
+            <button type="button" className="test-brief-start" disabled={!introVideoEnded} onClick={startPractice}>
               {introVideoEnded ? t("test.introVideo.continue") : t("test.introVideo.waiting")}
             </button>
           </div>

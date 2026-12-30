@@ -369,9 +369,9 @@ export const it = {
     practiceBanner: "Prova — 30 sec (tutte le sezioni, non registrata)",
     startTest: "Inizia il test",
     introVideo: {
-      title: "Guarda il breve video introduttivo prima di iniziare",
+      title: "Guarda il breve video introduttivo prima della prova",
       waiting: "Guarda il video fino alla fine per continuare",
-      continue: "Continua"
+      continue: "Inizia la prova"
     },
     prep: {
       continue: "Continua",

@@ -369,9 +369,9 @@ export const tr = {
     practiceBanner: "Deneme — 30 sn (tüm bölümler, kayıt yok)",
     startTest: "Teste başla",
     introVideo: {
-      title: "Teste başlamadan önce kısa tanıtım videosunu izleyin",
+      title: "Alıştırmaya başlamadan önce kısa tanıtım videosunu izleyin",
       waiting: "Devam etmek için videoyu sonuna kadar izleyin",
-      continue: "Devam et"
+      continue: "Alıştırmaya başla"
     },
     prep: {
       continue: "Devam et",

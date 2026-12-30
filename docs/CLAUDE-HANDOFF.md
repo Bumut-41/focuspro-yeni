@@ -519,5 +519,5 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 
 ## 30.12.2026 — Tanıtım videosu
 
-- `public/video/focusprolab-tanitim.mp4` (85 sn, 2,9 MB, faststart). `TestFlowPage`: form → `introVideo` → prep (yönergeler) …
+- `public/video/focusprolab-tanitim.mp4` (85 sn, 2,9 MB, faststart). `TestFlowPage`: form → prep → tuş kontrolü → ses kontrolü → `introVideo` (Türkçede "30 sn deneme yönergesi" (`guide`) YERİNE) → alıştırma …
   Yalnızca `locale === "tr"` (video Türkçe); diğer dillerde atlanır. ZORUNLU: geç düğmesi yok, ileri sarma/hız değiştirme engelli; "Devam et" yalnızca video sonuna kadar izlenince açılır. Pratik ve puanlama etkilenmez.
