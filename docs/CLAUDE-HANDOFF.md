@@ -521,3 +521,13 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 
 - `public/video/focusprolab-tanitim.mp4` (85 sn, 2,9 MB, faststart). `TestFlowPage`: form → prep → tuş kontrolü → ses kontrolü → `introVideo` (Türkçede "30 sn deneme yönergesi" (`guide`) YERİNE) → alıştırma …
   Yalnızca `locale === "tr"` (video Türkçe); diğer dillerde atlanır. ZORUNLU: geç düğmesi yok, ileri sarma/hız değiştirme engelli; "Devam et" yalnızca video sonuna kadar izlenince açılır. Pratik ve puanlama etkilenmez.
+
+## 30.12.2026 — Güvenlik sıkılaştırma
+
+- `supabase/security-hardening-2026-12-30.sql`: handle_new_user rol beyaz listesi (individual/psychologist);
+  `guard_profile_update` (istemci test_credits/role değiştiremez; rol yalnız ilk profil tamamlamada); `guard_session_update`
+  (owner/taker/invite/logs/target/katılımcı alanları istemciden değişmez); test_sessions doğrudan INSERT kapalı;
+  purchase_test_credits yalnız admin; hassas RPC'ler anon'dan geri alındı; storage boyut/tür sınırı.
+- `vercel.json`: Content-Security-Policy + COOP. `npm audit fix` (react-router).
+- AÇIK KONULAR: satın alma RPC'leri ödeme doğrulamadan kredi veriyor (ödeme altyapısı yok); register-account e-posta onayı
+  olmadan hesap açıyor (email_confirm: true) ve CAPTCHA yok; iletişim/başvuru formları anonim (spam) — CAPTCHA önerilir.

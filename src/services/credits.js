@@ -1,5 +1,6 @@
 import { supabase } from "../lib/supabase.js";
 
+/** Yalnızca yönetici (30.12.2026 güvenlik: sunucu tarafında is_admin kontrolü). */
 export async function purchaseTestCredits(amount) {
   const { data, error } = await supabase.rpc("purchase_test_credits", { p_amount: amount });
   if (error) throw error;
