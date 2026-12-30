@@ -2634,3 +2634,7 @@ a.fp-spec-tile {
   display: flex;
   justify-content: center;
 }
+.test-intro-video-actions .test-brief-start:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

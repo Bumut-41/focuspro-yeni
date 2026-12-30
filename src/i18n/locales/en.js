@@ -369,7 +369,7 @@ export const en = {
     startTest: "Start test",
     introVideo: {
       title: "Watch the short introduction video before you start",
-      skip: "Skip video",
+      waiting: "Watch the video to the end to continue",
       continue: "Continue"
     },
     prep: {

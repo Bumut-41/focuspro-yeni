@@ -370,7 +370,7 @@ export const tr = {
     startTest: "Teste başla",
     introVideo: {
       title: "Teste başlamadan önce kısa tanıtım videosunu izleyin",
-      skip: "Videoyu geç",
+      waiting: "Devam etmek için videoyu sonuna kadar izleyin",
       continue: "Devam et"
     },
     prep: {

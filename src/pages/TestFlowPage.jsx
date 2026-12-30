@@ -39,6 +39,8 @@ export default function TestFlowPage() {
     : strings.test.instructions;
   const [step, setStep] = useState("form");
   const [introVideoEnded, setIntroVideoEnded] = useState(false);
+  /** Zorunlu tanıtım videosu: izlenen en ileri saniye (ileri sarmayı engellemek için). */
+  const introWatchedRef = useRef(0);
   const [name, setName] = useState("");
   const [birth, setBirth] = useState("");
   const [gender, setGender] = useState("");
@@ -465,6 +467,8 @@ export default function TestFlowPage() {
       audioRef.current = null;
     }
     // 30.12.2026: Yönergelerden önce tanıtım videosu (yalnızca Türkçe arayüzde; video Türkçe).
+    introWatchedRef.current = 0;
+    setIntroVideoEnded(false);
     setStep(locale === "tr" ? "introVideo" : "prep");
   }
 
@@ -793,14 +797,30 @@ export default function TestFlowPage() {
             className="test-intro-video"
             src="/video/focusprolab-tanitim.mp4"
             controls
+            controlsList="nodownload noplaybackrate"
+            disablePictureInPicture
             autoPlay
             playsInline
             preload="auto"
-            onEnded={() => setIntroVideoEnded(true)}
+            onTimeUpdate={(e) => {
+              const v = e.currentTarget;
+              if (!v.seeking && v.currentTime > introWatchedRef.current) introWatchedRef.current = v.currentTime;
+            }}
+            onSeeking={(e) => {
+              // Zorunlu izleme: henüz izlenmemiş kısma ileri sarılamaz (geri sarmak serbest).
+              const v = e.currentTarget;
+              if (v.currentTime > introWatchedRef.current + 0.75) v.currentTime = introWatchedRef.current;
+            }}
+            onRateChange={(e) => {
+              if (e.currentTarget.playbackRate !== 1) e.currentTarget.playbackRate = 1;
+            }}
+            onEnded={(e) => {
+              if (introWatchedRef.current >= (e.currentTarget.duration || 0) - 1.5) setIntroVideoEnded(true);
+            }}
           />
           <div className="test-intro-video-actions">
-            <button type="button" className="test-brief-start" onClick={() => setStep("prep")}>
-              {introVideoEnded ? t("test.introVideo.continue") : t("test.introVideo.skip")}
+            <button type="button" className="test-brief-start" disabled={!introVideoEnded} onClick={() => setStep("prep")}>
+              {introVideoEnded ? t("test.introVideo.continue") : t("test.introVideo.waiting")}
             </button>
           </div>
         </div>

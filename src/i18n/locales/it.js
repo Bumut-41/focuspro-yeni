@@ -370,7 +370,7 @@ export const it = {
     startTest: "Inizia il test",
     introVideo: {
       title: "Guarda il breve video introduttivo prima di iniziare",
-      skip: "Salta il video",
+      waiting: "Guarda il video fino alla fine per continuare",
       continue: "Continua"
     },
     prep: {
