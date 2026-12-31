@@ -15,7 +15,7 @@ import {
 } from "./phaseComments.js";
 import { fillTemplate, getReportPdfStrings } from "../i18n/reportPdfStrings.js";
 import { normLevelFromZ, normZScore } from "../reportNorms.js";
-import { CLINICAL_THRESHOLDS, TIERS } from "./scoreTiers.js";
+import { CLINICAL_THRESHOLDS, DISTRACTOR_DROP, TIERS } from "./scoreTiers.js";
 
 /** Veri kalitesi 100/100 puan düşüm kuralları (yönetici paneli + teknik ek). */
 export const DATA_QUALITY_SCORE_RULES = [
@@ -391,6 +391,26 @@ export function computeTestValidity(logs, metrics, profile, pressTimeline = [], 
 }
 
 /** Görsel / işitsel / kombine — faz kovalarıyla aynı ham veri (sayfa 9 ile çelişmesin). */
+/** Çeldirici bayrak eşiği: "iyi performans" bandının alt sınırı. */
+export const DISTRACTOR_FLAG_MIN_SCORE = 85;
+const DISTRACTOR_FLAG_KEYS = ["attention", "timing", "impulsivity", "hyperactivity"];
+
+/**
+ * Bir çeldirici bölümü klinik bayrak gerektiriyor mu?
+ * - orta/belirgin düşüş (turuncu/kırmızı) → evet
+ * - hafif düşüş (sarı) → yalnız düşen (>3 puan) bir endeks 85'in altına indiyse
+ */
+export function distractorItemFlagWorthy(level, baseline, distScores) {
+  if (level === "orange" || level === "red") return true;
+  if (level !== "yellow" || !baseline || !distScores) return false;
+  return DISTRACTOR_FLAG_KEYS.some((k) => {
+    const b = Number(baseline[k]);
+    const c = Number(distScores[k]);
+    if (!Number.isFinite(b) || !Number.isFinite(c)) return false;
+    return b - c > DISTRACTOR_DROP.none && c < DISTRACTOR_FLAG_MIN_SCORE;
+  });
+}
+
 export function buildDistractorAnalysisFriendly(logs, profile, age = null, pressTimeline = [], locale = "tr") {
   const D = getReportPdfStrings(locale).distractor;
   const buckets = buildReportPhaseBuckets(profile, locale);
@@ -500,9 +520,14 @@ export function buildDistractorAnalysisFriendly(logs, profile, age = null, press
     };
   };
 
-  const items = types.map((t) => analyze(t.title, t.scores, t.key, t.kind));
+  const items = types.map((t) => {
+    const item = analyze(t.title, t.scores, t.key, t.kind);
+    return { ...item, flagWorthy: distractorItemFlagWorthy(item.level, baseline, t.scores) };
+  });
   const anyAffected = items.some((i) => i.level === "yellow" || i.level === "orange" || i.level === "red");
-  return { items, general: anyAffected ? D.generalAffected : D.generalOk, anyAffected };
+  // 31.12.2026: Klinik bayrak yalnız orta+ düşüşte veya hafif düşüşte puan 85 altına inince.
+  const flagAffected = items.some((i) => i.flagWorthy);
+  return { items, general: anyAffected ? D.generalAffected : D.generalOk, anyAffected, flagAffected };
 }
 
 export function buildSustainabilityReport(logs, profile, age = null, pressTimeline = [], locale = "tr") {
@@ -640,7 +665,8 @@ export function buildClinicalFlags(
     flags.push({ level: "yellow", emoji: "🟡", text: F.motor });
   }
 
-  if (distractor.anyAffected) flags.push({ level: "yellow", emoji: "🟡", text: F.distractor });
+  const distractorFlag = distractor.flagAffected ?? distractor.anyAffected;
+  if (distractorFlag) flags.push({ level: "yellow", emoji: "🟡", text: F.distractor });
   if (sustainability.delta != null && sustainability.delta <= CLINICAL_THRESHOLDS.sustainabilityOrange) {
     flags.push({ level: "orange", emoji: "🟠", text: F.sustainability });
   }

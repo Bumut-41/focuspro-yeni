@@ -550,3 +550,7 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 ### 30.12.2026 — Tanıtım videosu EN/IT
 - `INTRO_VIDEO_BY_LOCALE` (TestFlowPage): tr → `focusprolab-tanitim.mp4`, en → `-en.mp4` (88 sn), it → `-it.mp4` (99 sn). Hepsi faststart.
 - Üç dilde de video zorunlu, 30 sn yönergesinin yerine geliyor; video bitince alıştırma başlıyor. Videosu olmayan dilde eski yönerge gösterilir.
+
+### 31.12.2026 — Çeldirici klinik bayrak kuralı
+- `distractorItemFlagWorthy` (reportClinical.js): bölüm turuncu/kırmızıysa bayrak; sarıysa (hafif, 3–12 puan düşüş) yalnız düşen bir endeks 85'in (`DISTRACTOR_FLAG_MIN_SCORE`) altına inmişse bayrak.
+- `buildDistractorAnalysisFriendly` artık `flagAffected` de döndürüyor; `buildClinicalFlags` bunu kullanıyor (yoksa `anyAffected`'e düşer). Sayfa 7'deki "hafif etkilenme" metinleri ve `anyAffected` aynen duruyor.
