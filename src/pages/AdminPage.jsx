@@ -1504,14 +1504,15 @@ export default function AdminPage() {
           <>
             <ReportRefreshPanel locale={locale} />
             <AlgorithmAuditPanel sessions={sessions} dateLocale={dateLocale} locale={locale} />
+            {/* 31.12.2026: karşılaştırma panelleri "Tüm testler"den buraya taşındı */}
+            <V6PilotComparisonPanel sessions={sessions} dateLocale={dateLocale} />
+            <V5PilotComparisonPanel sessions={sessions} dateLocale={dateLocale} />
+            <ScoringComparisonPanel sessions={sessions} dateLocale={dateLocale} />
           </>
         )}
 
       {section === "/admin/testler" && (
       <>
-      <V6PilotComparisonPanel sessions={filteredSessions} dateLocale={dateLocale} />
-      <V5PilotComparisonPanel sessions={filteredSessions} dateLocale={dateLocale} />
-      <ScoringComparisonPanel sessions={filteredSessions} dateLocale={dateLocale} />
       <Card>
         <CardHeader
           title={t("admin.sessionsTitle", { count: filteredSessions.length })}

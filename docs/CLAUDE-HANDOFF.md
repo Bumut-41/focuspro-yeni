@@ -554,3 +554,6 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 ### 31.12.2026 — Çeldirici klinik bayrak kuralı
 - `distractorItemFlagWorthy` (reportClinical.js): bölüm turuncu/kırmızıysa bayrak; sarıysa (hafif, 3–12 puan düşüş) yalnız düşen bir endeks 85'in (`DISTRACTOR_FLAG_MIN_SCORE`) altına inmişse bayrak.
 - `buildDistractorAnalysisFriendly` artık `flagAffected` de döndürüyor; `buildClinicalFlags` bunu kullanıyor (yoksa `anyAffected`'e düşer). Sayfa 7'deki "hafif etkilenme" metinleri ve `anyAffected` aynen duruyor.
+
+### 31.12.2026 — Karşılaştırma panelleri taşındı
+- V6/V5 pilot + ScoringComparisonPanel artık `/admin/testler`de değil, gizli `/admin/algoritma-dogrulama` sayfasında (tüm oturumlarla).
