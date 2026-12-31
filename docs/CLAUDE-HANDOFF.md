@@ -558,3 +558,7 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 ### 31.12.2026 — Karşılaştırma panelleri taşındı
 - V6/V5 pilot + ScoringComparisonPanel artık `/admin/testler`de değil, gizli `/admin/algoritma-dogrulama` sayfasında (tüm oturumlarla).
 - 31.12.2026: "Algoritma doğrulama" süper admin menüsüne (Testler grubu) geri eklendi.
+
+### 31.12.2026 — PDF grafik tasarımı (içerik aynı)
+- `reportCharts.js`: grafikler 3x çözünürlükte (`CHART_PIXEL_RATIO`), beyaz kart zemini (sayfa filigranı arkadan görünmez), düz iki satırlı faz etiketleri (ad + süre), puanlar nokta üstünde kutu içinde, sade ızgara, 100'deki çizgi kesilmiyor (`clip:false`).
+- İçerik değişmedi: aynı veri, norm bandı, norm ortalaması, 0–100 ölçek, aynı lejant. Tek endeks grafiğinde katılımcı çizgisi düz (kesikli yalnız dört endeksli grafikte). Radar değişmedi.

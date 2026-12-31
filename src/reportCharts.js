@@ -68,6 +68,37 @@ export function getProfilePhaseSeries(logs, profile) {
   return getReportPhaseChartScores(logs, profile);
 }
 
+/** PDF grafik çözünürlüğü (31.12.2026): 3x çizilir, PDF'te sabit genişlikte yerleşir → keskin görüntü. */
+const CHART_PIXEL_RATIO = 3;
+const CHART_FONT = "Helvetica, Arial, sans-serif";
+const INK = "#0f172a";
+const INK_SOFT = "#475569";
+const INK_MUTED = "#94a3b8";
+const GRID = "#eef2f7";
+
+/** Beyaz kart zemini: sayfa filigranı grafiğin arkasından görünmesin. */
+const cardBackgroundPlugin = {
+  id: "fpCardBackground",
+  beforeDraw(chart) {
+    const { ctx, width, height } = chart;
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    const r = 10;
+    ctx.beginPath();
+    ctx.moveTo(r, 0);
+    ctx.arcTo(width, 0, width, height, r);
+    ctx.arcTo(width, height, 0, height, r);
+    ctx.arcTo(0, height, 0, 0, r);
+    ctx.arcTo(0, 0, width, 0, r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+};
+
 function renderChart(config, width = 520, height = 250) {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
@@ -77,11 +108,16 @@ function renderChart(config, width = 520, height = 250) {
   const userPlugins = userOpts.plugins || {};
   const chart = new Chart(canvas.getContext("2d"), {
     ...config,
+    plugins: [cardBackgroundPlugin, ...(config.plugins || [])],
     options: {
       ...userOpts,
       responsive: false,
       animation: false,
       maintainAspectRatio: false,
+      devicePixelRatio: CHART_PIXEL_RATIO,
+      // 100 puandaki çizgi/nokta kesilmesin
+      datasets: { line: { clip: false } },
+      font: { family: CHART_FONT },
       plugins: {
         legend: { display: false },
         tooltip: { enabled: false },
@@ -96,27 +132,37 @@ function renderChart(config, width = 520, height = 250) {
 }
 
 function chartYScale(step = 20) {
-  // 0–100 skor; üstte etiket boşluğu için max 115 (tick >100 gizlenir)
+  // 0–100 skor (içerik aynı); üstteki puan etiketleri için yer layout.padding ile açılır
   return {
     min: 0,
-    max: 115,
+    max: 100,
     ticks: {
       stepSize: step,
-      callback: (v) => (v > 100 ? "" : v)
+      color: INK_MUTED,
+      font: { size: 10, family: CHART_FONT },
+      padding: 6
     },
-    border: { display: true, color: "#334155", width: 2, dash: [] },
+    border: { display: false },
     grid: {
-      color: (ctx) => {
-        const v = ctx.tick?.value;
-        if (v === 0 || v === 100) return "#334155";
-        if (v > 100) return "transparent";
-        return "#e2e8f0";
-      },
-      lineWidth: (ctx) => {
-        const v = ctx.tick?.value;
-        if (v === 0 || v === 100) return 2;
-        return 1;
-      }
+      color: (ctx) => (ctx.tick?.value === 0 ? "#cbd5e1" : GRID),
+      lineWidth: 1,
+      drawTicks: false
+    }
+  };
+}
+
+/** X ekseni: faz adı (koyu) + süre (soluk) iki satır, düz yazı. */
+function chartXScale() {
+  return {
+    grid: { display: false },
+    border: { display: false },
+    ticks: {
+      autoSkip: false,
+      maxRotation: 0,
+      minRotation: 0,
+      padding: 8,
+      color: INK_SOFT,
+      font: { size: 10, family: CHART_FONT, weight: "600" }
     }
   };
 }
@@ -256,7 +302,7 @@ export function renderProfileRadar(scores, locale = "tr") {
 function shortPhaseChartLabel(row) {
   const time = String(row.label || "").match(/(\d+[–-]\d+\s*dk)/i);
   const timeStr = time ? time[1].replace(/\s+/g, " ") : "";
-  if (row.axisLabel && timeStr) return `${row.axisLabel} ${timeStr}`;
+  if (row.axisLabel && timeStr) return [row.axisLabel, timeStr];
   if (timeStr) return timeStr;
   if (row.axisLabel) return row.axisLabel;
   const s = String(row.label || "").replace(/^[^—]+—\s*/, "").trim();
@@ -264,7 +310,18 @@ function shortPhaseChartLabel(row) {
 }
 
 /** Katılımcı serisinde faz skorlarını yaz — üstte efsane/başlıkla çakışmasın. */
-function participantScoreLabelPlugin(datasetIndex = 3) {
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/** Katılımcı puanları: her noktanın üstünde beyaz etiket kutusu (çizgilerle çakışmaz). */
+function participantScoreLabelPlugin(datasetIndex = 3, color = INK) {
   return {
     id: "participantScoreLabels",
     afterDatasetsDraw(chart) {
@@ -274,32 +331,41 @@ function participantScoreLabelPlugin(datasetIndex = 3) {
       const ctx = chart.ctx;
       const area = chart.chartArea;
       ctx.save();
-      ctx.font = "700 11px sans-serif";
-      ctx.fillStyle = "#0f172a";
+      ctx.font = `700 11px ${CHART_FONT}`;
       ctx.textAlign = "center";
-      const last = meta.data.length - 1;
+      ctx.textBaseline = "middle";
       meta.data.forEach((pt, i) => {
         const v = ds.data[i];
         if (v == null || Number.isNaN(Number(v))) return;
-        const n = Number(v);
-        // Yüksek skorlarda rakamı noktanın altına al (legend / üst kenarla çakışmayı önler)
-        const placeBelow = n >= 86;
-        let y = placeBelow ? pt.y + 12 : pt.y - 8;
-        // İlk nokta Y eksenine yapışıyor — rakamı sağa kaydır
+        const text = String(Math.round(Number(v)));
+        const w = ctx.measureText(text).width + 12;
+        const h = 17;
         let x = pt.x;
-        if (i === 0) x += 12;
-        else if (i === last) x -= 4;
-        ctx.textBaseline = placeBelow ? "top" : "bottom";
-        if (area) {
-          y = Math.min(Math.max(y, area.top + 2), area.bottom - 2);
-          x = Math.min(Math.max(x, area.left + 10), area.right - 10);
-        }
-        ctx.fillText(String(Math.round(n)), x, y);
+        if (area) x = Math.min(Math.max(x, area.left + w / 2), area.right - w / 2);
+        const y = pt.y - 12 - h / 2;
+        roundRectPath(ctx, x - w / 2, y - h / 2, w, h, 4);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.fillText(text, x, y + 0.5);
       });
       ctx.restore();
     }
   };
 }
+
+const LEGEND_LABELS = {
+  usePointStyle: true,
+  pointStyle: "circle",
+  boxWidth: 7,
+  boxHeight: 7,
+  padding: 14,
+  color: INK_SOFT,
+  font: { size: 10, weight: "600", family: CHART_FONT }
+};
 
 /** Tek endeks — tüm profil fazları, norm bandı + katılımcı (V4 skorları). */
 export function renderIndexPhaseChart(phaseRows, profileKey, indexKey, locale = "tr", overallScore = null) {
@@ -346,7 +412,7 @@ export function renderIndexPhaseChart(phaseRows, profileKey, indexKey, locale = 
         {
           label: CL.normBand ?? "Norm band",
           data: normHighs,
-          backgroundColor: "rgba(148, 163, 184, 0.28)",
+          backgroundColor: "rgba(148, 163, 184, 0.16)",
           borderWidth: 0,
           pointRadius: 0,
           fill: "-1",
@@ -355,11 +421,12 @@ export function renderIndexPhaseChart(phaseRows, profileKey, indexKey, locale = 
         {
           label: CL.normRef ?? "Normative reference",
           data: normMeans,
-          borderColor: "#94a3b8",
-          borderWidth: 1.5,
-          borderDash: [5, 5],
-          pointRadius: 3,
-          pointBackgroundColor: "#94a3b8",
+          borderColor: "#a3b1c2",
+          borderWidth: 1.25,
+          borderDash: [5, 4],
+          pointRadius: 2.5,
+          pointBackgroundColor: "#a3b1c2",
+          pointBorderWidth: 0,
           fill: false,
           tension: 0.35
         },
@@ -368,46 +435,35 @@ export function renderIndexPhaseChart(phaseRows, profileKey, indexKey, locale = 
           data: userData,
           borderColor: meta.color,
           backgroundColor: meta.color,
-          borderWidth: 2.5,
-          borderDash: meta.borderDash,
+          borderWidth: 2.75,
+          borderDash: [],
           pointRadius: 5,
           pointHoverRadius: 5,
           pointStyle: "circle",
-          pointBorderWidth: 0,
+          pointBorderColor: "#ffffff",
+          pointBorderWidth: 2,
           fill: false,
           tension: 0.35
         }
       ]
     },
     options: {
-      layout: { padding: { top: 8, right: 10, bottom: 8, left: 4 } },
+      layout: { padding: { top: 34, right: 22, bottom: 10, left: 12 } },
       scales: {
         y: chartYScale(20),
-        x: {
-          grid: { display: false },
-          ticks: { font: { size: 8 }, maxRotation: 32, minRotation: 28, autoSkip: false }
-        }
+        x: chartXScale()
       },
       plugins: {
         legend: {
           display: overallScore != null,
           position: "bottom",
           align: "center",
-          labels: {
-            usePointStyle: true,
-            pointStyle: "circle",
-            boxWidth: 8,
-            boxHeight: 8,
-            padding: 14,
-            color: "#334155",
-            font: { size: 10, weight: "500", family: "Helvetica, Arial, sans-serif" },
-            filter: (item) => item.datasetIndex === 3
-          }
+          labels: { ...LEGEND_LABELS, filter: (item) => item.datasetIndex === 3 }
         },
         title: { display: false }
       }
     },
-    plugins: [participantScoreLabelPlugin(3)]
+    plugins: [participantScoreLabelPlugin(3, meta.color)]
   }, chartW, chartH);
 }
 
@@ -426,10 +482,11 @@ export function renderCombinedPhaseChart(phaseSeries, profileKey, locale = "tr")
       borderColor: color,
       backgroundColor: color,
       borderWidth: 2.5,
-      pointRadius: 5,
+      pointRadius: 4.5,
       pointStyle: "circle",
-      pointBorderWidth: 0,
-      pointHoverRadius: 5,
+      pointBorderColor: "#ffffff",
+      pointBorderWidth: 1.5,
+      pointHoverRadius: 4.5,
       tension: 0.3,
       borderDash: meta.borderDash || []
     };
@@ -440,33 +497,25 @@ export function renderCombinedPhaseChart(phaseSeries, profileKey, locale = "tr")
       type: "line",
       data: { labels, datasets },
       options: {
-        layout: { padding: { top: 8, right: 10, bottom: 8, left: 4 } },
+        layout: { padding: { top: 16, right: 22, bottom: 10, left: 12 } },
         scales: {
           y: chartYScale(10),
-          x: { ticks: { font: { size: 8 }, maxRotation: 32, minRotation: 28, autoSkip: false } }
+          x: chartXScale()
         },
         plugins: {
           legend: {
             display: true,
             position: "bottom",
             align: "center",
-            labels: {
-              usePointStyle: true,
-              pointStyle: "circle",
-              boxWidth: 8,
-              boxHeight: 8,
-              padding: 12,
-              color: "#334155",
-              font: { size: 9, weight: "500", family: "Helvetica, Arial, sans-serif" }
-            }
+            labels: LEGEND_LABELS
           },
           title: {
             display: true,
             text: pdf.chartCombinedTitle,
             align: "start",
-            font: { size: 13, weight: "600" },
-            color: "#4c1d95",
-            padding: { bottom: 10 }
+            font: { size: 12, weight: "600", family: CHART_FONT },
+            color: INK,
+            padding: { top: 2, bottom: 12 }
           }
         }
       }
