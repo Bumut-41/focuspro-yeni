@@ -557,3 +557,4 @@ Her grup kendi V6 öncesi görünme süresine döndü:
 
 ### 31.12.2026 — Karşılaştırma panelleri taşındı
 - V6/V5 pilot + ScoringComparisonPanel artık `/admin/testler`de değil, gizli `/admin/algoritma-dogrulama` sayfasında (tüm oturumlarla).
+- 31.12.2026: "Algoritma doğrulama" süper admin menüsüne (Testler grubu) geri eklendi.

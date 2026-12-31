@@ -619,8 +619,9 @@ export default function AdminPage() {
       title: t("admin.groups.tests"),
       items: [
         ["/admin/testler", t("admin.sessionsTitle", { count: filteredSessions.length })],
-        ["/admin/davetler", t("admin.invitesNav")]
-        // 4 Temel Analiz ve Algoritma doğrulama menüden kaldırıldı (29.12.2026); adresleri hâlâ çalışır.
+        ["/admin/davetler", t("admin.invitesNav")],
+        // 31.12.2026: Algoritma doğrulama yalnız süper admin menüsünde (karşılaştırma panelleri burada). 4 Temel Analiz menüde yok.
+        ...(isSuperAdmin ? [["/admin/algoritma-dogrulama", t("admin.algorithmAuditNav")]] : [])
       ]
     },
     {
